@@ -2,7 +2,7 @@ export const person = {
   name: "Amanjeet Sahu",
   role: "CTO at SmartTerra",
   summary:
-    "I joined SmartTerra as its ML engineer in 2020 and have built **our product end to end** since: the web platform, mobile apps, APIs, data pipelines, ML and the cloud it all runs on. Today I **lead the team** that builds it.",
+    "Engineering leader with 6+ years building software and AI for water utilities. I built SmartTerra’s platform **from 0 to 1** and now lead a team of up to 10 engineers, while still coding and reviewing every week.",
   email: "amanjitsahu@gmail.com",
   linkedin: "https://www.linkedin.com/in/amanjeetsahu",
   cv: "Amanjeet_Sahu_Resume.pdf",

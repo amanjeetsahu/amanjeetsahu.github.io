@@ -12,27 +12,53 @@ const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const md = (t: string) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 const plain = (t: string) => t.replace(/\*\*/g, "");
 
-// Hero cluster: every logo as a floating bubble (core stack biggest, near the centre). Start from a
-// sunflower spiral, then push overlapping bubbles apart so none touch. Box is 360 x 450 px; output in %.
-const core = ["Python", "Microsoft Azure", "Kubernetes", "LangGraph", "PyTorch", "React"];
-const mid = ["TypeScript", "PostgreSQL", "Docker", "Node.js", "Terraform", "Argo CD", "Apache Airflow", "GitLab", "Grafana", "Helm"];
-const rank = (t: string) => (core.includes(t) ? 0 : mid.includes(t) ? 1 : 2);
-const BW = 360, BH = 450, SIZE = [58, 46, 38], GAP = 7;
-const ordered = [...clusterIcons].sort((a, b) => rank(a.title) - rank(b.title));
-const golden = Math.PI * (3 - Math.sqrt(5));
-const pts = ordered.map((item, k) => {
-  const r = Math.sqrt((k + 0.5) / ordered.length), a = k * golden;
-  return { item, k, rk: rank(item.title), x: BW / 2 + r * Math.cos(a) * BW * 0.42, y: BH / 2 + r * Math.sin(a) * BH * 0.42 };
+const byTitle = Object.fromEntries(clusterIcons.map((c) => [c.title, c]));
+
+// Hero graph: the whole product as a layered stack. Each layer is a band with its label inside;
+// tools sit in fixed columns so links between layers drop straight through the gaps. Every link
+// is a real flow: ETL, CDC, BI, model serving, deploys. Box 380 x 484 px; output in %.
+const GW = 380, GH = 484, BAND = 64, STEP = 84, COL0 = 40, COLW = 50;
+const LAYERS: { name: string; tools: [string, number][] }[] = [
+  { name: "Apps", tools: [["React", 1]] },
+  { name: "APIs", tools: [["Python", 0], ["Node.js", 1], ["Frappe", 2]] },
+  { name: "Data", tools: [["Apache Airflow", 0], ["PostgreSQL", 1], ["Debezium", 2], ["MongoDB", 3], ["Apache Superset", 4]] },
+  { name: "ML & AI", tools: [["LangGraph", 1], ["PyTorch", 2], ["Kubeflow", 3]] },
+  { name: "Cloud", tools: [["Microsoft Azure", 0], ["Docker", 1], ["Helm", 2], ["Kubernetes", 3]] },
+  { name: "Ship & observe", tools: [["Terraform", 0], ["GitLab", 1], ["Argo CD", 2], ["Grafana", 3], ["Ansible", 4]] },
+];
+const pos: Record<string, [number, number]> = {};
+LAYERS.forEach((l, li) => l.tools.forEach(([t, c]) => (pos[t] = [COL0 + c * COLW, li * STEP + BAND / 2])));
+const LINKS = [
+  ["React", "Node.js"], ["React", "Frappe"],
+  ["Python", "Apache Airflow"], ["Node.js", "PostgreSQL"], ["Frappe", "MongoDB"],
+  ["Apache Airflow", "PostgreSQL"], // ETL pipelines load PostgreSQL
+  ["MongoDB", "Debezium"], ["Debezium", "PostgreSQL"], // CDC: MongoDB changes stream into PostgreSQL
+  ["PostgreSQL", "Apache Superset"], // BI dashboards read PostgreSQL
+  ["PostgreSQL", "LangGraph"], ["PostgreSQL", "PyTorch"],
+  ["PyTorch", "Kubeflow"], // models are served through Kubeflow
+  ["Kubeflow", "Kubernetes"], // Kubeflow runs inside Kubernetes
+  ["LangGraph", "Microsoft Azure"], // Azure AI Foundry
+  ["Terraform", "Microsoft Azure"], ["Grafana", "Kubernetes"], ["GitLab", "Docker"], ["Argo CD", "Helm"],
+];
+const gx = (v: number) => +((v / GW) * 100).toFixed(2), gy = (v: number) => +((v / GH) * 100).toFixed(2);
+let gk = 0;
+const graphNodes = LAYERS.flatMap((l) => l.tools.map(([t]) => ({ t, item: byTitle[t], k: gk++, x: gx(pos[t][0]), y: gy(pos[t][1]) }))).filter((n) => n.item);
+const graphEdges = LINKS.map(([a, b], k) => {
+  const [x1, y1] = pos[a], [x2, y2] = pos[b], m = (y1 + y2) / 2;
+  // Between layers: an S-curve through the gap. Same layer: neighbours join straight; a longer hop dips under the tiles.
+  const d = y1 !== y2 ? `M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`
+    : Math.abs(x2 - x1) <= COLW ? `M${x1} ${y1}H${x2}`
+    : `M${x1} ${y1}C${x1} ${y1 + 27} ${x2} ${y1 + 27} ${x2} ${y2}`;
+  return { d, k, a, b };
 });
-for (let it = 0; it < 300; it++) {
-  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-    const p = pts[i], q = pts[j], min = (SIZE[p.rk] + SIZE[q.rk]) / 2 + GAP;
-    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01;
-    if (d < min) { const push = (min - d) / 2, ux = dx / d, uy = dy / d; p.x -= ux * push; p.y -= uy * push; q.x += ux * push; q.y += uy * push; }
-  }
-  for (const p of pts) { const h = SIZE[p.rk] / 2 + 4; p.x = Math.min(BW - h, Math.max(h, p.x)); p.y = Math.min(BH - h, Math.max(h, p.y)); }
-}
-const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).toFixed(2), y: +((p.y / BH) * 100).toFixed(2), size: (["l", "m", "s"] as const)[p.rk] }));
+const graphBands = LAYERS.map((l, li) => ({ name: l.name, top: gy(li * STEP), h: gy(BAND), d: +(li / (LAYERS.length - 1)).toFixed(2) }));
+
+// Button icons, shared by the hero and contact actions.
+const ICON = {
+  cv: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>`,
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -67,31 +93,65 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
     <main id="main">
       <section class="hero wrap" id="top">
         <div class="hero-text">
-          <h1><span class="hi">Hi <span class="wave" aria-hidden="true">👋</span> I'm</span> {person.name}</h1>
-          <p class="hero-role">{person.role}. I build products from 0 to 1 and lead the team that runs them.</p>
+          <h1><span class="hi">Hi <span class="wave" aria-hidden="true">👋</span> I'm</span> <span class="name">{person.name.split(" ").map((w, i) => <>{i > 0 && " "}<span class="w" style={`--i:${i}`}><span>{w}</span></span></>)}</span></h1>
+          <p class="hero-role">{person.role}</p>
           <p class="hero-summary" set:html={md(person.summary)} />
           <div class="actions">
-            <a class="btn btn-primary" href={`mailto:${person.email}`}>Email me</a>
-            <a class="btn" href={asset(person.cv)} download>Download CV</a>
-            <a class="btn" href={person.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
+            <a class="btn btn-primary btn-icon" href={asset(person.cv)} download>
+              <Fragment set:html={ICON.cv} />
+              Download CV
+            </a>
+            <a class="btn btn-icon" href={person.linkedin} rel="me noopener" target="_blank">
+              <Fragment set:html={ICON.linkedin} />
+              LinkedIn
+            </a>
           </div>
         </div>
 
-        <div class="stage" aria-hidden="true" data-sprite={asset("hero/sprite.jpg")}>
-          <canvas width="640" height="576"></canvas>
+        <div class="stage" aria-hidden="true" data-sprite={asset("hero/poses.jpg")}>
+          <canvas width="400" height="360"></canvas>
         </div>
 
-        <div class="cluster" aria-hidden="true">
-          {bubbles.map(({ item, k, x, y, size }) => (
-            <span class={`chip chip-${size}`} style={`--k:${k};--d:${(4.5 + (k % 5) * 0.8).toFixed(1)}s;left:${x}%;top:${y}%${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={item.title}>
+        <div class="graph" aria-hidden="true">
+          {graphBands.map((b) => <div class="graph-band" style={`top:${b.top}%;height:${b.h}%;--d:${b.d}`}><span>{b.name}</span></div>)}
+          <svg viewBox="0 0 380 484" preserveAspectRatio="none">
+            {graphEdges.map((e) => <path class="graph-edge" id={`ge${e.k}`} d={e.d} style={`--k:${e.k}`} data-a={e.a} data-b={e.b} />)}
+            {graphEdges.map((e) => (
+              <circle class="graph-pulse" r="2.4" opacity="0">
+                <set attributeName="opacity" to="0.85" begin={`${1.6 + e.k * 0.3}s`} />
+                <animateMotion dur={`${2.2 + (e.k % 4) * 0.5}s`} begin={`${1.6 + e.k * 0.3}s`} repeatCount="indefinite"><mpath href={`#ge${e.k}`} /></animateMotion>
+              </circle>
+            ))}
+          </svg>
+          {graphNodes.map(({ t, item, k, x, y }) => (
+            <span class="tile" style={`--k:${k};left:${x}%;top:${y}%`} data-tip={item.title} data-t={t}>
               {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24"><path d={item.path} fill={`#${item.hex}`} /></svg>}
             </span>
           ))}
         </div>
+        <script>
+          // Hover a tool: its links light up, everything it does not touch steps back.
+          const g = document.querySelector<HTMLElement>(".graph");
+          if (g) {
+            const edges = [...g.querySelectorAll<SVGPathElement>(".graph-edge")];
+            const tiles = [...g.querySelectorAll<HTMLElement>(".tile")];
+            const clear = () => { g.classList.remove("tracing"); g.querySelectorAll(".on").forEach((n) => n.classList.remove("on")); };
+            tiles.forEach((tile) => {
+              tile.addEventListener("pointerenter", () => {
+                clear();
+                const t = tile.dataset.t!, near = new Set([t]);
+                edges.forEach((e) => { if (e.dataset.a === t || e.dataset.b === t) { e.classList.add("on"); near.add(e.dataset.a!); near.add(e.dataset.b!); } });
+                tiles.forEach((n) => near.has(n.dataset.t!) && n.classList.add("on"));
+                g.classList.add("tracing");
+              });
+              tile.addEventListener("pointerleave", clear);
+            });
+          }
+        </script>
       </section>
 
       <section class="about wrap" id="about" aria-labelledby="about-h">
-        <h2 id="about-h">About</h2>
+        <h2 id="about-h" class="surface"><span>About</span></h2>
         <div class="about-grid">
           <div class="prose">
             {about.map((p, i) => <p class:list={["reveal", { lead: i === 0 }]} style={`--d:${i}`} set:html={md(p)} />)}
@@ -108,7 +168,7 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
       </section>
 
       <section class="built wrap" id="built" aria-labelledby="built-h">
-        <h2 id="built-h">What I built</h2>
+        <h2 id="built-h" class="surface"><span>What I built</span></h2>
         <p class="section-intro">One product, every layer, from the cloud up. I designed and built each part below, and still own it as CTO.</p>
         <ol class="sheets">
           {["infra", "data", "ml", "mobile", "web"].map((id) => lines.find((x) => x.id === id)!).map((l, i) => (
@@ -132,7 +192,7 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
       </section>
 
       <section class="experience wrap" id="experience" aria-labelledby="exp-h">
-        <h2 id="exp-h">Experience</h2>
+        <h2 id="exp-h" class="surface"><span>Experience</span></h2>
         <ol class="timeline" data-timeline>
           <li class="tl-line" aria-hidden="true" role="presentation"><span></span></li>
           {experience.map((e) => (
@@ -149,7 +209,7 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
       </section>
 
       <section class="education wrap" id="education" aria-labelledby="edu-h">
-        <h2 id="edu-h">Education</h2>
+        <h2 id="edu-h" class="surface"><span>Education</span></h2>
         <div class="edu-grid">
           <div class="degree reveal">
             <p class="job-years">{education.degree.years}</p>
@@ -159,18 +219,18 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
           <div class="certs reveal" style="--d:1">
             <h3>Certifications</h3>
             <ul>
-              {education.certifications.map((c) => <li><span>{c.name}</span><span class="cert-org">{c.org}</span></li>)}
+              {education.certifications.map((c, i) => <li style={`--k:${i}`}><span>{c.name}</span><span class="cert-org">{c.org}</span></li>)}
             </ul>
           </div>
         </div>
       </section>
 
       <section class="skills wrap" id="skills" aria-labelledby="skills-h">
-        <h2 id="skills-h">Skills</h2>
+        <h2 id="skills-h" class="surface"><span>Skills</span></h2>
         <dl class="skill-groups">
           {skills.map((g) => (
             <div class="skill-group reveal-group">
-              <dt>{g.name}</dt>
+              <dt class="surface"><span>{g.name}</span></dt>
               <dd>
                 <ul>
                   {g.items.map((it) => {
@@ -190,40 +250,67 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
       </section>
 
       <section class="contact wrap reveal-group" id="contact" aria-labelledby="contact-h">
-        <h2 id="contact-h">Let's talk</h2>
+        <h2 id="contact-h" class="surface"><span>Let's talk</span></h2>
         <p class="contact-text">I'm open to engineering leadership or senior IC roles. The quickest way to reach me is email.</p>
         <div class="actions">
-          <a class="btn btn-primary ripple" href={`mailto:${person.email}`}>Email me</a>
-          <a class="btn" href={asset(person.cv)} download>Download CV</a>
-          <a class="btn" href={person.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
+          <a class="btn btn-primary btn-icon ripple" href={`mailto:${person.email}`}><Fragment set:html={ICON.mail} />Email me</a>
+          <a class="btn btn-icon" href={asset(person.cv)} download><Fragment set:html={ICON.cv} />Download CV</a>
+          <a class="btn btn-icon" href={person.linkedin} rel="me noopener" target="_blank"><Fragment set:html={ICON.linkedin} />LinkedIn</a>
         </div>
         <p class="contact-mail"><a href={`mailto:${person.email}`}>{person.email}</a></p>
       </section>
     </main>
 
     <script>
-      // Hero character: a head turn (looking left, centre, looking right) cut from a 10 s clip into one
-      // horizontal sprite. Top row is colour, bottom row the matching alpha
-      // mask, so the background is fully transparent. The cursor's x picks a gaze; the shown frame
-      // eases toward it, cross-fading between neighbours, and settles back on centre when the mouse leaves.
+      // Hero character: 125 frames from a 10 s clip that loops: right-down, right, centre, eyes left, left-down,
+      // left-up, then back through centre (a blink) and round to right-down (another blink), where it meets frame 0.
+      // So the track is a ring of real head motion. Where the head holds still the track skips ahead.
+      // Top row of the sprite is colour, bottom row the alpha mask. The cursor's position picks a pose; the shown
+      // frame travels to it along the shortest real path, so every move plays real in-between frames.
+      // He blinks every few seconds while resting on the centre pose.
       {
         const stage = document.querySelector<HTMLElement>(".stage");
         const cvs = stage?.querySelector("canvas");
         const ctx = cvs?.getContext("2d");
         if (stage && cvs && ctx) {
-          const FW = 640, FH = 576, COUNT = 19, LAST = COUNT - 1, IDLE = 8;
-          // Measured pupil offset of each gaze frame (negative = looking left), so the cursor maps to
-          // how far the eyes have actually moved, not to a frame number. Monotonic, left to right.
-          const GAZE = [-0.188, -0.182, -0.165, -0.136, -0.128, -0.096, -0.044, -0.018, 0, 0.01, 0.02, 0.034, 0.051, 0.07, 0.09, 0.111, 0.121, 0.131, 0.136];
-          const toIndex = (g: number) => {
-            if (g <= GAZE[0]) return 0;
-            for (let i = 1; i <= LAST; i++) if (g <= GAZE[i]) return i - 1 + (g - GAZE[i - 1]) / (GAZE[i] - GAZE[i - 1]);
-            return LAST;
+          const FW = 400, FH = 360, COUNT = 125, LAST = COUNT - 1;
+          const POSE = { rd: 0, r: 20, c: 44, l: 50, ld: 74, lu: 91 } as const;
+          const BLINK_SHUT = 30; // both eyes shut, centre gaze (frame 182 of the clip)
+          // How far the picture has changed by each frame (running sum of frame-to-frame pixel difference), so
+          // travel is paced by visible motion rather than frame count.
+          const W = [0, 0.5, 1.1, 1.7, 2.5, 3.5, 4.8, 6.4, 8.2, 10.2, 12.2, 14.2, 15.9, 17.4, 18.6, 19.6, 20.4, 21, 21.5, 22.2,
+            22.6, 23.2, 23.9, 24.4, 24.8, 25.4, 26.3, 27.2, 28.2, 29.3, 30.3, 31.2, 32.1, 32.9, 33.6, 34.3, 35, 35.5, 36, 36.4,
+            37.1, 37.7, 38.3, 38.6, 40.1, 40.4, 40.9, 41.4, 41.9, 42.5, 43.1, 43.7, 44.2, 44.7, 45.3, 45.8, 46.2, 46.9, 47.9, 49.3,
+            51, 53.1, 55.3, 57.6, 59.9, 62, 63.9, 65.7, 67.2, 68.6, 69.8, 70.6, 71.3, 71.9, 72.2, 72.5, 73, 73.8, 74.2, 74.9,
+            75.8, 77.3, 79.1, 81, 83, 85, 86.9, 88.6, 90, 91.4, 92.4, 93.3, 94.9, 95.8, 97.1, 98.3, 99.8, 101.3, 102.7, 104.1,
+            105.3, 106.4, 107.9, 109.6, 110.1, 111.7, 113, 114.5, 116, 117.7, 119.2, 120.6, 121.8, 122.9, 124.6, 126, 127.4, 127.8, 128.5, 129.8,
+            130.8, 131.9, 133.7, 135.4, 136.1];
+          // Links between frames that look the same but sit apart on the track: [a, b, visible length, routing cost].
+          // 124 -> 0 closes the ring; 103 and 102 (centre and eyes-left on the way back from up-left) match 43 and 50.
+          // A link shows as a cross-fade over its (tiny) visible length. Its routing cost carries a margin, so the
+          // main track wins unless the link saves real travel (up-left <-> centre, eyes left or right).
+          const LINKS: [number, number, number, number][] = [[LAST, 0, 0.2, 0.2], [103, 43, 1.1, 9.1], [102, 50, 1.44, 9.44]];
+          // The two blinks on the way back (frames 94-100 and 105-111) are fine in passing, but a route that
+          // avoids one is preferred when it is about as long.
+          const BLINKS: [number, number][] = [[94, 100], [105, 111]], BLINK_COST = 10;
+          const wAt = (x: number) => { const i = Math.min(LAST - 1, Math.floor(x)); return W[i] + (W[i + 1] - W[i]) * (x - i); };
+          const xAt = (w: number) => { let i = 0; while (i < LAST - 1 && W[i + 1] < w) i++; return i + (w - W[i]) / (W[i + 1] - W[i]); };
+          const stepCost = (i: number, j: number) => {
+            const lo = Math.min(i, j), z = BLINKS.find(([a, b]) => lo >= a && lo < b);
+            return Math.abs(W[j] - W[i]) + (z ? BLINK_COST / (z[1] - z[0]) : 0);
           };
+          // A move eases in and out along its whole path in 450-700 ms, longer paths taking longer.
+          // A blink closes, then opens, in BLINK_S each.
+          const dur = (len: number) => Math.min(0.7, Math.max(0.45, 0.36 + len * 0.004)), BLINK_S = 0.18;
+          // A leg either scrubs real frames a -> b, or cross-fades a -> b over a link (span: its full length, from: progress).
+          type Leg = { a: number; b: number; hop: boolean; from: number; span: number; len: number };
           const frames: HTMLCanvasElement[] = [];
-          let cur = IDLE, target = IDLE, drawn = "", active = false, visible = true, raf = 0, last = 0;
+          let cur: number = POSE.c, target: number = POSE.c, pose: keyof typeof POSE = "c";
+          let drawn = "", visible = true, raf = 0, last = 0, blinking = 0, idleTimer = 0;
+          let hop = 0, hopFrom = 0, hopTo = 0, hopSpan = 1; // hop: cross-fade progress 0..1 (0 = not hopping)
+          // The move under way: its legs, total length L (in W units), duration T (s), start speed v0, progress u.
+          let legs: Leg[] = [], L = 0, T = 1, v0 = 0, u = 1;
 
-          // Bake each frame's alpha from the mask row once, on load.
           const bake = (img: HTMLImageElement) => {
             const tmp = document.createElement("canvas");
             tmp.width = FW; tmp.height = FH * 2;
@@ -239,46 +326,142 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
               frames.push(f);
             }
           };
-          const paint = (a: number, b: number, f: number) => {
-            const key = `${a}:${b}:${Math.round(f * 40)}`;
+          const paint = () => {
+            if (hop > 0) {
+              const key = `h${hopFrom}>${hopTo}:${Math.round(hop * 20)}`;
+              if (key === drawn || !frames.length) return;
+              drawn = key;
+              ctx.clearRect(0, 0, FW, FH);
+              ctx.globalAlpha = 1; ctx.drawImage(frames[hopFrom], 0, 0);
+              ctx.globalAlpha = hop; ctx.drawImage(frames[hopTo], 0, 0);
+              return;
+            }
+            const i = Math.max(0, Math.min(LAST, Math.floor(cur))), f = cur - i;
+            const key = `${i}:${Math.round(f * 20)}`;
             if (key === drawn || !frames.length) return;
             drawn = key;
             ctx.clearRect(0, 0, FW, FH);
             ctx.globalAlpha = 1;
-            ctx.drawImage(frames[a], 0, 0);
-            if (f > 0.02) { ctx.globalAlpha = f; ctx.drawImage(frames[b], 0, 0); }
+            ctx.drawImage(frames[i], 0, 0);
+            if (f > 0.05 && i < LAST) { ctx.globalAlpha = f; ctx.drawImage(frames[i + 1], 0, 0); }
+          };
+          // Distance travelled after progress x (0..1): a cubic Hermite from 0 to L, starting at speed v0
+          // and landing at rest. v0 <= 3L/T keeps it monotonic, so it never overshoots or backtracks.
+          const ease = (x: number) => v0 * T * (x * x * x - 2 * x * x + x) + L * (3 * x * x - 2 * x * x * x);
+          const speed = (x: number) => v0 * (3 * x * x - 4 * x + 1) + (L / T) * (6 * x - 6 * x * x);
+          const legAt = (s: number): [Leg, number] => {
+            let acc = 0;
+            for (const g of legs) { if (s <= acc + g.len) return [g, s - acc]; acc += g.len; }
+            const g = legs[legs.length - 1];
+            return [g, g.len];
+          };
+          // Show the point s along the path.
+          const place = (s: number) => {
+            const [g, k] = legAt(s);
+            if (!g.hop) { hop = 0; cur = Math.max(0, Math.min(LAST, xAt(wAt(g.a) + Math.sign(g.b - g.a) * k))); return; }
+            const h = g.from + k / g.span;
+            if (h <= 0 || h >= 1) { hop = 0; cur = h <= 0 ? g.a : g.b; }
+            else { hop = h; hopFrom = g.a; hopTo = g.b; hopSpan = g.span; }
+          };
+          // Shortest route (Dijkstra over frames and links) from what is on screen now to frame `goal`, as legs.
+          const route = (goal: number): Leg[] => {
+            const dist = new Array(COUNT).fill(Infinity), prev = new Array(COUNT).fill(-1), via = new Array(COUNT).fill(-1);
+            const done = new Array(COUNT).fill(false), start: Leg[][] = new Array(COUNT).fill(null);
+            if (hop > 0) {
+              // Mid cross-fade: finish it, or run it back, whichever leads to the shorter route.
+              dist[hopTo] = hopSpan * (1 - hop); start[hopTo] = [{ a: hopFrom, b: hopTo, hop: true, from: hop, span: hopSpan, len: dist[hopTo] }];
+              dist[hopFrom] = hopSpan * hop; start[hopFrom] = [{ a: hopTo, b: hopFrom, hop: true, from: 1 - hop, span: hopSpan, len: dist[hopFrom] }];
+            } else {
+              const i0 = Math.floor(cur), i1 = Math.min(LAST, i0 + 1), w = wAt(cur);
+              dist[i0] = w - W[i0]; start[i0] = [{ a: cur, b: i0, hop: false, from: 0, span: 1, len: dist[i0] }];
+              if (i1 !== i0) { dist[i1] = W[i1] - w; start[i1] = [{ a: cur, b: i1, hop: false, from: 0, span: 1, len: dist[i1] }]; }
+            }
+            for (;;) {
+              let n = -1;
+              for (let i = 0; i < COUNT; i++) if (!done[i] && dist[i] < Infinity && (n < 0 || dist[i] < dist[n])) n = i;
+              if (n < 0 || n === goal) break;
+              done[n] = true;
+              const relax = (m: number, c: number, link: number) => { if (dist[n] + c < dist[m]) { dist[m] = dist[n] + c; prev[m] = n; via[m] = link; } };
+              if (n > 0) relax(n - 1, stepCost(n, n - 1), -1);
+              if (n < LAST) relax(n + 1, stepCost(n, n + 1), -1);
+              LINKS.forEach(([a, b, , c], k) => { if (n === a) relax(b, c, k); else if (n === b) relax(a, c, k); });
+            }
+            const path: number[] = [];
+            for (let n = goal; n >= 0; n = prev[n]) path.unshift(n);
+            const out: Leg[] = start[path[0]].filter((g) => g.len > 1e-6);
+            for (let i = 1; i < path.length; i++) {
+              const a = path[i - 1], b = path[i], k = via[b];
+              if (k >= 0) { out.push({ a, b, hop: true, from: 0, span: LINKS[k][2], len: LINKS[k][2] }); continue; }
+              const g = out[out.length - 1];
+              if (g && !g.hop && Math.sign(g.b - g.a) === Math.sign(b - a)) { g.b = b; g.len = Math.abs(W[b] - wAt(g.a)); }
+              else out.push({ a, b, hop: false, from: 0, span: 1, len: Math.abs(W[b] - W[a]) });
+            }
+            return out;
+          };
+          // Plan a move to frame `goal`. A move that starts in the direction the last one was going keeps
+          // its speed, so a quick change of mind doesn't stall.
+          const plan = (goal: number, secs = 0) => {
+            let dir = 0, carry = 0;
+            if (u < 1 && legs.length) { const [g] = legAt(ease(u)); dir = g.hop ? 0 : Math.sign(g.b - g.a); carry = speed(u); }
+            legs = route(goal).filter((g) => g.len > 1e-6);
+            L = legs.reduce((n, g) => n + g.len, 0);
+            T = secs || dur(L);
+            v0 = dir && legs.length && !legs[0].hop && Math.sign(legs[0].b - legs[0].a) === dir ? Math.min(carry, (3 * L) / T) : 0;
+            u = L > 0 ? 0 : 1;
+            if (u >= 1) { hop = 0; cur = goal; }
+            kick();
           };
           const tick = (t: number) => {
             const dt = Math.min(0.05, (t - (last || t)) / 1000);
             last = t;
-            // Frame-rate independent easing: quick while tracking, a quick drift home when idle.
-            const k = 1 - Math.exp(-dt * (active ? 26 : 9));
-            cur += (target - cur) * k;
-            if (Math.abs(target - cur) < 0.01) cur = target;
-            const i = Math.floor(cur);
-            paint(i, Math.min(LAST, i + 1), cur - i);
-            raf = cur !== target && visible ? requestAnimationFrame(tick) : 0;
+            if (u < 1) {
+              u = Math.min(1, u + dt / T);
+              if (u < 1) place(ease(u));
+              else {
+                hop = 0; cur = legs[legs.length - 1].b;
+                if (blinking === 1) { blinking = 2; plan(target, BLINK_S); } // eyes shut: open them again
+                else blinking = 0;
+              }
+            }
+            paint();
+            raf = u < 1 && visible ? requestAnimationFrame(tick) : 0;
             if (!raf) last = 0;
           };
           const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
-          const aim = (x: number) => {
+          const go = (p: keyof typeof POSE) => { pose = p; target = POSE[p]; blinking = 0; plan(target); };
+          const idleBlinks = () => {
+            clearTimeout(idleTimer);
+            idleTimer = window.setTimeout(() => {
+              if (pose === "c" && u >= 1 && cur === POSE.c) { blinking = 1; plan(BLINK_SHUT, BLINK_S); }
+              idleBlinks();
+            }, 3500 + Math.random() * 3000);
+          };
+          // Cursor position relative to his face picks one of the poses, with a little hysteresis.
+          const aim = (x: number, y: number) => {
             const r = stage.getBoundingClientRect();
-            // Full gaze is reached about a quarter of the screen from his face (the headline already counts as far left).
-            const reach = Math.max(180, Math.min(420, innerWidth * 0.24));
-            const dx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / reach));
-            const shaped = Math.sign(dx) * Math.pow(Math.abs(dx), 0.75);
-            target = toIndex(shaped < 0 ? shaped * -GAZE[0] : shaped * GAZE[LAST]);
-            active = true; kick();
+            const fx = r.left + r.width / 2, fy = r.top + r.height * 0.32;
+            const reach = Math.max(180, Math.min(420, innerWidth * 0.22));
+            const dx = (x - fx) / reach, dy = (y - fy) / Math.max(160, r.height * 0.45);
+            const side = pose === "c" ? 0.35 : 0.25;
+            // Left: enter down-left past 0.45, up-left past -0.6; between them he looks level left.
+            const vert = 0.4;
+            let next: keyof typeof POSE = "c";
+            if (dx < -side) {
+              // Once he looks down-left or up-left, a vertical move goes straight between the two along the
+              // clip's own frames; passing through "level left" would turn his head back and fade on the way.
+              if (pose === "ld") next = dy < -0.25 ? "lu" : "ld";
+              else if (pose === "lu") next = dy > 0.25 ? "ld" : "lu";
+              else next = dy > 0.45 ? "ld" : dy < -0.6 ? "lu" : "l";
+            }
+            else if (dx > side) next = dy > vert ? "rd" : "r";
+            if (next !== pose) go(next);
           };
-          const rest = () => {
-            if (!active) return;
-            target = IDLE; active = false; kick();
-          };
+          const rest = () => { if (pose !== "c") go("c"); };
 
           const sprite = new Image();
-          sprite.onload = () => { bake(sprite); drawn = ""; paint(IDLE, IDLE, 0); stage.classList.add("ready"); };
+          sprite.onload = () => { bake(sprite); sprite.src = ""; drawn = ""; paint(); stage.classList.add("ready"); idleBlinks(); };
           sprite.src = stage.dataset.sprite!;
-          addEventListener("pointermove", (e) => { if (frames.length) aim(e.clientX); }, { passive: true });
+          addEventListener("pointermove", (e) => { if (frames.length) aim(e.clientX, e.clientY); }, { passive: true });
           document.documentElement.addEventListener("pointerleave", rest);
           addEventListener("blur", rest);
           addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") rest(); });
@@ -343,7 +526,7 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
       onScroll();
 
       // One-time reveals, checked on scroll (few elements, cheap).
-      const pending = [...document.querySelectorAll<HTMLElement>(".reveal, .reveal-group")];
+      const pending = [...document.querySelectorAll<HTMLElement>(".reveal, .reveal-group, .surface")];
       const check = () => {
         for (let i = pending.length - 1; i >= 0; i--) {
           if (reduce || pending[i].getBoundingClientRect().top < innerHeight * 0.88) {
@@ -355,8 +538,8 @@ const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).t
       addEventListener("scroll", check, { passive: true });
       addEventListener("resize", check);
       check();
-      // Safety net: never leave text hidden if a reveal did not fire.
-      setTimeout(() => document.querySelectorAll(".reveal, .reveal-group").forEach((el) => el.classList.add("in")), 2500);
+      // Printing never scrolls, so show everything first.
+      addEventListener("beforeprint", () => pending.splice(0).forEach((el) => el.classList.add("in")));
     </script>
   </body>
 </html>
