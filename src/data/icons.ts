@@ -2,7 +2,7 @@ import {
   siReact, siTypescript, siNodedotjs, siPython, siFlask, siPostgresql, siMongodb,
   siApacheairflow, siKubernetes, siDocker, siHelm, siGrafana, siGitlab, siAnsible,
   siPytorch, siScikitlearn, siArgo, siLanggraph,
-  siFrappe, siMapbox, siGnubash, siAirbyte, siApachesuperset, siModelcontextprotocol, siOpentofu, siClaude,
+  siFrappe, siMapbox, siGnubash, siAirbyte, siApachesuperset, siModelcontextprotocol, siTerraform, siClaude,
 } from "simple-icons";
 
 type Icon = { title: string; path: string; hex: string; bg?: string; src?: string };
@@ -20,13 +20,12 @@ const siArgoCd: Icon = { ...siArgo, title: "Argo CD" };
 const siLanggraphMark: Icon = { title: "LangGraph", path: siLanggraph.path, hex: "1C3C3C", src: "logos/langgraph.svg" };
 // Official marks not in simple-icons, from each project's own repo:
 // Dagster (dagster-io/dagster docs), Debezium (debezium.github.io, cropped to the mark),
-// Kubeflow and KServe (cncf/artwork), Azure Bicep (Azure/bicep docs).
+// Kubeflow and KServe (cncf/artwork).
 const img = (title: string, src: string): Icon => ({ title, src, path: "", hex: "000000" });
 const siDagster = img("Dagster", "logos/dagster.svg");
 const siDebezium = img("Debezium", "logos/debezium.svg");
 const siKubeflow = img("Kubeflow", "logos/kubeflow.svg");
 const siKserve = img("KServe", "logos/kserve.svg");
-const siBicep = img("Azure Bicep", "logos/bicep.png");
 
 // Skill name (as written in profile.ts) -> brand icon. Only general, widely known stack tools get a logo;
 // everything else renders as text.
@@ -62,8 +61,7 @@ export const icons: Record<string, Icon> = {
   MCP: siModelcontextprotocol,
   Kubeflow: siKubeflow,
   KServe: siKserve,
-  OpenTofu: siOpentofu,
-  "Azure Bicep": siBicep,
+  Terraform: siTerraform,
   "AI coding tools (Claude Code, Cursor)": siClaude,
 };
 
