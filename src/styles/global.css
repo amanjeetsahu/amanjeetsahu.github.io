@@ -157,7 +157,6 @@ section:not(.hero) { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(
 .contact-text { max-width: 52ch; font-size: 1.2rem; color: var(--text); }
 .contact-mail { margin-top: 1.25rem; font-size: 1.05rem; }
 
-.foot { padding-top: 2.5rem; padding-bottom: 3rem; color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--rule); }
 
 /* Tablet and phone */
 @media (max-width: 960px) {

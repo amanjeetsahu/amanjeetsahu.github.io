@@ -48,7 +48,7 @@ const inner = ring(orbitInner, Math.PI / 6);
     <main id="main">
       <section class="hero wrap" id="top">
         <div class="hero-text">
-          <h1><span class="hi">Hi, I'm <span class="wave" aria-hidden="true">👋</span></span> {person.name}</h1>
+          <h1><span class="hi">Hi <span class="wave" aria-hidden="true">👋</span> I'm</span> {person.name}</h1>
           <p class="hero-role">{person.role}. I build products from 0 to 1 and lead the team that runs them.</p>
           <p class="hero-summary">{person.summary}</p>
           <div class="actions">
@@ -187,10 +187,6 @@ const inner = ring(orbitInner, Math.PI / 6);
         <p class="contact-mail"><a href={`mailto:${person.email}`}>{person.email}</a></p>
       </section>
     </main>
-
-    <footer class="foot wrap">
-      <p>{person.name}, {person.location}. Speaks {person.languages}.</p>
-    </footer>
 
     <script>
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
