@@ -107,8 +107,10 @@ h1 .hi { display: block; font-size: 0.42em; font-style: italic; letter-spacing: 
 .photo {
   position: absolute; left: 50%; top: 50%; width: var(--photo); height: var(--photo); margin: calc(var(--photo) / -2);
   border-radius: 50%; object-fit: cover; border: 8px solid var(--chip);
-  box-shadow: 0 24px 50px rgb(var(--shadow) / 0.35);
+  box-shadow: 0 24px 50px rgb(var(--shadow) / 0.35); z-index: 1;
 }
+/* A hovered chip's ring lifts above the photo so its tooltip is never hidden */
+.ring:has(.chip:hover) { z-index: 2; }
 @keyframes pop { from { opacity: 0; scale: 0.4; } }
 .hi .wave { display: inline-block; transform-origin: 70% 75%; animation: wave 1.8s 0.6s ease-in-out 2; }
 @keyframes wave { 0%, 60%, 100% { rotate: 0deg; } 10%, 30% { rotate: 14deg; } 20%, 40% { rotate: -8deg; } }
@@ -287,3 +289,6 @@ section:not(.hero) { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(
 .certs li:last-child { border-bottom: 1px solid var(--rule); }
 .cert-org { color: var(--muted); white-space: nowrap; }
 @media (max-width: 960px) { .edu-grid { grid-template-columns: 1fr; } }
+
+/* Key phrases and numbers, bolded as on the resume */
+main strong { font-weight: 650; color: var(--ink); }

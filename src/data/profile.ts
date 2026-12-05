@@ -2,7 +2,7 @@ export const person = {
   name: "Amanjeet Sahu",
   role: "CTO at SmartTerra",
   summary:
-    "I joined SmartTerra as its ML engineer in 2020 and have built our product end to end since: the web platform, mobile apps, APIs, data pipelines, ML and the cloud it all runs on. Today I lead the team that builds it.",
+    "I joined SmartTerra as its ML engineer in 2020 and have built **our product end to end** since: the web platform, mobile apps, APIs, data pipelines, ML and the cloud it all runs on. Today I **lead the team** that builds it.",
   email: "amanjitsahu@gmail.com",
   linkedin: "https://www.linkedin.com/in/amanjeetsahu",
   cv: "Amanjeet_Sahu_Resume.pdf",
@@ -21,10 +21,10 @@ export const stations = [
 
 export const about = [
   "Water utilities lose a big share of treated water before it reaches a tap. My job at SmartTerra is to help them find out where it goes.",
-  "I'm the CTO. I run an engineering team of up to 10 and own how our software is designed and built: backend, data, ML, web and mobile. I joined in 2020 as an ML engineer, spent three years as a senior engineer leading full-stack work on the core platform, and became CTO in November 2024.",
-  "Utilities and their field crews run on our web platform and mobile apps across 12+ cities in India and Southeast Asia. In January 2024 we won the WEF UpLink Zero Water Waste Challenge.",
-  "I'm also our Information Security Officer. I took SmartTerra through ISO 27001 certification and now own the programme that keeps us certified.",
-  "We're a small team, so I'm still hands-on: I write code alongside the team every week, using AI coding tools like Claude Code and Cursor, and review most of what we ship.",
+  "I'm the CTO. I run an **engineering team of up to 10** and own how our software is designed and built: backend, data, ML, web and mobile. I joined in 2020 as an ML engineer, spent three years as a senior engineer leading full-stack work on the core platform, and became **CTO in November 2024**.",
+  "Utilities and their field crews run on our web platform and mobile apps across **12+ cities** in India and Southeast Asia. In January 2024 we won the **WEF UpLink Zero Water Waste Challenge**.",
+  "I'm also our Information Security Officer. I took SmartTerra through **ISO 27001 certification** and now own the programme that keeps us certified.",
+  "We're a small team, so I'm still hands-on: I **write code alongside the team every week**, using AI coding tools like Claude Code and Cursor, and review most of what we ship.",
 ];
 
 // Product lines: each layer of the product is its own coloured line.
@@ -35,7 +35,7 @@ export const lines = [
     colour: "var(--line-web)",
     lead: "A multi-tenant web platform utilities use to run and analyse their networks.",
     detail:
-      "Built from 0 to 1 as lead full-stack engineer: React front end, Flask, Node.js and Frappe services, REST APIs, and Mapbox geospatial dashboards that turn sensor data into alerts.",
+      "Built **from 0 to 1** as lead full-stack engineer: React front end, Flask, Node.js and Frappe services, REST APIs, and Mapbox geospatial dashboards that turn sensor data into alerts.",
   },
   {
     id: "mobile",
@@ -43,7 +43,7 @@ export const lines = [
     colour: "var(--line-mobile)",
     lead: "Apps for field crews and for consumers.",
     detail:
-      "React Native apps that put alerts and work orders in field teams' hands, so a detected leak becomes a job someone goes out and fixes.",
+      "React Native apps that put **alerts and work orders** in field teams' hands, so a detected leak becomes a job someone goes out and fixes.",
   },
   {
     id: "data",
@@ -51,7 +51,7 @@ export const lines = [
     colour: "var(--line-data)",
     lead: "Batch and streaming pipelines for smart-meter data.",
     detail:
-      "Mostly batch, with streaming where it counts: Airflow, Dagster, Airbyte and Debezium CDC into PostgreSQL HA and MongoDB, with Superset for BI. Leak and pipe-risk analytics create field tasks on their own.",
+      "Mostly batch, with streaming where it counts: Airflow, Dagster, Airbyte and Debezium CDC into PostgreSQL HA and MongoDB, with Superset for BI. **Leak and pipe-risk analytics** create field tasks on their own.",
   },
   {
     id: "ml",
@@ -59,7 +59,7 @@ export const lines = [
     colour: "var(--line-ml)",
     lead: "Models in production, and an agentic assistant on top.",
     detail:
-      "A DeepAR demand-forecasting model that cut forecasting time by 70–80%, anomaly detection and leak analytics, served with KServe and Kubeflow. AquaBot is a multi-agent assistant built with LangGraph and Azure AI Foundry: RAG over live network data and documents, isolated per client, now piloting with utilities.",
+      "A DeepAR demand-forecasting model that **cut forecasting time by 70–80%**, anomaly detection and leak analytics, served with KServe and Kubeflow. **AquaBot** is a multi-agent assistant built with LangGraph and Azure AI Foundry: RAG over live network data and documents, isolated per client, now piloting with utilities.",
   },
   {
     id: "infra",
@@ -67,7 +67,7 @@ export const lines = [
     colour: "var(--line-infra)",
     lead: "One deployment that runs on our Azure cloud, a client's cloud or on-prem servers.",
     detail:
-      "Self-hosted platforms on Azure Kubernetes (AKS) with Helm; infrastructure as code with OpenTofu and Azure Bicep, shipped through GitOps CI/CD (GitLab Pipelines, Argo CD); Grafana, Loki and Tempo for observability; cluster autoscaling and cost alerts that cut cloud spend by about 25–30%. Secured to ISO 27001.",
+      "Self-hosted platforms on Azure Kubernetes (AKS) with Helm; infrastructure as code with OpenTofu and Azure Bicep, shipped through GitOps CI/CD (GitLab Pipelines, Argo CD); Grafana, Loki and Tempo for observability; cluster autoscaling and cost alerts that **cut cloud spend by about 25–30%**. Secured to **ISO 27001**.",
   },
 ];
 
@@ -78,15 +78,15 @@ export const experience = [
     org: "SmartTerra, Bengaluru",
     current: true,
     points: [
-      "Lead a team of up to 10 engineers across ML, data, platform, web and mobile; promoted two engineers to senior and lead roles; own the technical roadmap.",
-      "Introduced code review, on-call, sprint planning, 1:1s and a career ladder; the team ships weekly to staging and monthly to production.",
-      "Partner with the CEO and sales on client proposals and technical pre-sales; run architecture reviews and build-or-buy calls.",
-      "Built AquaBot, a multi-agent AI assistant (LangGraph, Azure AI Foundry) that answers operators' questions from live network data and documents with RAG; now piloting with utilities.",
-      "Built, deployed and run self-hosted internal platforms on AKS for development and ML research teams: ML experimentation and serving, BI and SSO.",
-      "Run the data platform: batch and streaming pipelines with Airflow, Dagster, Airbyte and Debezium CDC into PostgreSQL HA and MongoDB, with Superset for BI.",
-      "Cut cloud spend by about 25–30% with cluster autoscaling and cost alerts; set up observability with Grafana, Loki and Tempo.",
-      "Manage infrastructure as code with OpenTofu and ship through GitOps CI/CD (GitLab Pipelines, Argo CD).",
-      "Led ISO 27001 certification as Information Security Officer: wrote the policies and risk framework and ran the audits; now oversee application and infrastructure security.",
+      "Lead a **team of up to 10 engineers** across ML, data, platform, web and mobile; **promoted two engineers** to senior and lead roles; own the technical roadmap.",
+      "Introduced **code review, on-call, sprint planning, 1:1s and a career ladder**; the team **ships weekly** to staging and monthly to production.",
+      "Partner with the CEO and sales on client proposals and technical pre-sales; run **architecture reviews and build-or-buy calls**.",
+      "Built **AquaBot**, a multi-agent AI assistant (LangGraph, Azure AI Foundry) that answers operators' questions from live network data and documents with RAG; now piloting with utilities.",
+      "Built, deployed and run **self-hosted internal platforms on AKS** for development and ML research teams: ML experimentation and serving, BI and SSO.",
+      "Run the **data platform**: batch and streaming pipelines with Airflow, Dagster, Airbyte and Debezium CDC into PostgreSQL HA and MongoDB, with Superset for BI.",
+      "**Cut cloud spend by about 25–30%** with cluster autoscaling and cost alerts; set up observability with Grafana, Loki and Tempo.",
+      "Manage **infrastructure as code** with OpenTofu and ship through **GitOps CI/CD** (GitLab Pipelines, Argo CD).",
+      "Led **ISO 27001 certification** as **Information Security Officer**: wrote the policies and risk framework and ran the audits; now oversee application and infrastructure security.",
     ],
 
   },
@@ -95,11 +95,11 @@ export const experience = [
     title: "Senior Software Engineer, AI/ML",
     org: "SmartTerra",
     points: [
-      "Built the platform from 0 to 1, including its infrastructure, that operations teams use to find leaks and faulty meters.",
-      "Designed the multi-tenant architecture so one product deploys on our cloud, client clouds or on-prem.",
-      "As lead full-stack engineer, shipped the web and mobile apps (React, React Native), backend services and REST APIs (Flask, Node.js, Frappe).",
-      "Turned sensor data into alerts and work orders for field teams, with geospatial dashboards in Mapbox.",
-      "Took ML models to production as batch jobs and live APIs; onboarded utilities across 5 Indian states; managed and mentored a small team.",
+      "Built the **platform from 0 to 1**, including its infrastructure, that operations teams use to find leaks and faulty meters.",
+      "Designed the **multi-tenant architecture** so one product deploys on our cloud, client clouds or on-prem.",
+      "As **lead full-stack engineer**, shipped the web and mobile apps (React, React Native), backend services and REST APIs (Flask, Node.js, Frappe).",
+      "Turned **sensor data into alerts and work orders** for field teams, with geospatial dashboards in Mapbox.",
+      "Took **ML models to production** as batch jobs and live APIs; onboarded utilities across **5 Indian states**; managed and mentored a small team.",
     ],
   },
   {
@@ -107,10 +107,10 @@ export const experience = [
     title: "Machine Learning Engineer",
     org: "SmartTerra",
     points: [
-      "Built a DeepAR demand-forecasting model (seq2seq RNN, PyTorch) that cut forecasting time by 70–80%.",
-      "Classified unbilled and illegal connections at 75% recall (scikit-learn, XGBoost), helping utilities recover lost revenue.",
-      "Developed human-in-the-loop anomaly detection and defined the non-revenue water KPIs still in use.",
-      "First utility pilot (2020): 80% of predictions confirmed by an on-ground survey.",
+      "Built a **DeepAR demand-forecasting model** (seq2seq RNN, PyTorch) that **cut forecasting time by 70–80%**.",
+      "Classified unbilled and illegal connections at **75% recall** (scikit-learn, XGBoost), helping utilities recover lost revenue.",
+      "Developed human-in-the-loop anomaly detection and defined the **non-revenue water KPIs** still in use.",
+      "First utility pilot (2020): **80% of predictions confirmed** by an on-ground survey.",
     ],
   },
   {
@@ -119,8 +119,8 @@ export const experience = [
     org: "SupervisedLearning.com, Hyderabad",
     points: [
       "Produced data insights and visualisations for food-industry clients.",
-      "Designed the content of the NLP 100 Hours course; ran Tableau and NLP training for staff.",
-      "Built a LinkedIn scraper (Scrapy, respecting robots.txt) to analyse engagement on influencer profiles.",
+      "Designed the content of the **NLP 100 Hours course**; ran Tableau and NLP training for staff.",
+      "Built a **LinkedIn scraper** (Scrapy, respecting robots.txt) to analyse engagement on influencer profiles.",
     ],
   },
 ];
