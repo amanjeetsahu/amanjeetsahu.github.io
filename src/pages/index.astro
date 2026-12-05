@@ -1,0 +1,239 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/figtree";
+import "../styles/global.css";
+import { person, about, lines, experience, skills, education } from "../data/profile";
+import { icons, orbitOuter, orbitInner, layerIcons } from "../data/icons";
+
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
+const asset = (p: string) => base + p;
+
+// Place n chips evenly around a ring; positions are percentages of the ring box.
+const ring = <T,>(items: T[], offset = 0) =>
+  items.map((item, k) => {
+    const a = (k / items.length) * 2 * Math.PI + offset;
+    return { item, x: 50 + 50 * Math.cos(a), y: 50 + 50 * Math.sin(a) };
+  });
+const outer = ring(orbitOuter);
+const inner = ring(orbitInner, Math.PI / 6);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{person.name}, {person.role}</title>
+    <meta name="description" content={`${person.name}: CTO and engineering leader who built a product end to end, from web and mobile apps to data, ML and cloud.`} />
+    <meta name="theme-color" content="#E0EEF2" />
+    <meta property="og:title" content={`${person.name}, ${person.role}`} />
+    <meta property="og:image" content={new URL(asset(person.photo), Astro.site).href} />
+    <link rel="icon" href={asset(person.photo)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+
+    <header class="bar wrap">
+      <a class="bar-name" href="#top">{person.name}</a>
+      <nav aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#built">What I built</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" id="top">
+        <div class="hero-text">
+          <h1><span class="hi">Hi, I'm <span class="wave" aria-hidden="true">👋</span></span> {person.name}</h1>
+          <p class="hero-role">{person.role}. I build products from 0 to 1 and lead the team that runs them.</p>
+          <p class="hero-summary">{person.summary}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href={`mailto:${person.email}`}>Email me</a>
+            <a class="btn" href={asset(person.cv)} download>Download CV</a>
+            <a class="btn" href={person.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
+          </div>
+        </div>
+
+        <div class="orbit" aria-hidden="true">
+          <div class="ring ring-outer">
+            {outer.map(({ item, x, y }, k) => (
+              <span class="chip" style={`--k:${k};left:${x.toFixed(2)}%;top:${y.toFixed(2)}%${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={item.title}>
+                {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24"><path d={item.path} fill={`#${item.hex}`} /></svg>}
+              </span>
+            ))}
+          </div>
+          <div class="ring ring-inner">
+            {inner.map(({ item, x, y }, k) => (
+              <span class="chip" style={`--k:${k + 12};left:${x.toFixed(2)}%;top:${y.toFixed(2)}%${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={item.title}>
+                {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24"><path d={item.path} fill={`#${item.hex}`} /></svg>}
+              </span>
+            ))}
+          </div>
+          <img class="photo" src={asset(person.photo)} alt="" width="400" height="400" />
+        </div>
+      </section>
+
+      <section class="about wrap" id="about" aria-labelledby="about-h">
+        <h2 id="about-h">About</h2>
+        <div class="about-grid">
+          <div class="prose">
+            {about.map((p, i) => <p class:list={["reveal", { lead: i === 0 }]} style={`--d:${i}`}>{p}</p>)}
+          </div>
+          <dl class="facts reveal" style="--d:2">
+            <div><dt>Based in</dt><dd>{person.location}</dd></div>
+            <div><dt>Open to</dt><dd>Engineering leadership or senior IC roles</dd></div>
+            <div><dt>Role</dt><dd>CTO at SmartTerra since Nov 2024, there since 2020</dd></div>
+            <div><dt>Team</dt><dd>Up to 10 engineers across ML, data, platform, web and mobile</dd></div>
+            <div><dt>Security</dt><dd>Information Security Officer, ISO 27001</dd></div>
+            <div><dt>Languages</dt><dd>{person.languages}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="built wrap" id="built" aria-labelledby="built-h">
+        <h2 id="built-h">What I built</h2>
+        <p class="section-intro">One product, every layer, from the cloud up. I designed and built each part below, and still own it as CTO.</p>
+        <ol class="sheets">
+          {["infra", "data", "ml", "mobile", "web"].map((id) => lines.find((x) => x.id === id)!).map((l, i) => (
+            <li class="sheet" style={`--i:${i}`}>
+              <p class="sheet-n">Layer {i + 1} of {lines.length}</p>
+              <h3>{l.name}</h3>
+              <div class="sheet-text">
+                <p class="layer-lead">{l.lead}</p>
+                <p class="layer-detail">{l.detail}</p>
+              </div>
+              <ul class="logos" aria-label="Built with">
+                {(layerIcons[l.id] ?? []).map((ic) => (
+                  <li data-tip={ic.title}>
+                    {ic.src ? <img class="logo-img" src={asset(ic.src)} alt={ic.title} /> : <svg viewBox="0 0 24 24" role="img" aria-label={ic.title}><path d={ic.path} fill={`#${ic.hex}`} /></svg>}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="experience wrap" id="experience" aria-labelledby="exp-h">
+        <h2 id="exp-h">Experience</h2>
+        <ol class="timeline" data-timeline>
+          <li class="tl-line" aria-hidden="true" role="presentation"><span></span></li>
+          {experience.map((e) => (
+            <li class:list={["job", { current: e.current, origin: e.origin }]}>
+              <p class="job-years">{e.years}</p>
+              <div class="job-body">
+                <h3>{e.title}</h3>
+                <p class="job-org">{e.org}</p>
+                {e.points.length > 0 && <ul>{e.points.map((pt) => <li>{pt}</li>)}</ul>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="education wrap" id="education" aria-labelledby="edu-h">
+        <h2 id="edu-h">Education</h2>
+        <div class="edu-grid">
+          <div class="degree reveal">
+            <p class="job-years">{education.degree.years}</p>
+            <h3>{education.degree.title}</h3>
+            <p class="job-org">{education.degree.org}</p>
+          </div>
+          <div class="certs reveal" style="--d:1">
+            <h3>Certifications</h3>
+            <ul>
+              {education.certifications.map((c) => <li><span>{c.name}</span><span class="cert-org">{c.org}</span></li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="skills wrap" id="skills" aria-labelledby="skills-h">
+        <h2 id="skills-h">Skills</h2>
+        <dl class="skill-groups">
+          {skills.map((g) => (
+            <div class="skill-group reveal-group">
+              <dt>{g.name}</dt>
+              <dd>
+                <ul>
+                  {g.items.map((it) => {
+                    const ic = icons[it];
+                    return (
+                      <li class:list={["skill", { "has-icon": ic }]} style={`--k:${g.items.indexOf(it)}`}>
+                        {ic && (ic.src ? <img class="logo-img" src={asset(ic.src)} alt="" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ic.path} fill={`#${ic.hex}`} /></svg>)}
+                        {it}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="contact wrap reveal-group" id="contact" aria-labelledby="contact-h">
+        <h2 id="contact-h">Let's talk</h2>
+        <p class="contact-text">I'm open to engineering leadership or senior IC roles. The quickest way to reach me is email.</p>
+        <div class="actions">
+          <a class="btn btn-primary ripple" href={`mailto:${person.email}`}>Email me</a>
+          <a class="btn" href={asset(person.cv)} download>Download CV</a>
+          <a class="btn" href={person.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
+        </div>
+        <p class="contact-mail"><a href={`mailto:${person.email}`}>{person.email}</a></p>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <p>{person.name}, {person.location}. Speaks {person.languages}.</p>
+    </footer>
+
+    <script>
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.documentElement.classList.add("js");
+      const bar = document.querySelector<HTMLElement>(".bar");
+      const progress = document.querySelector<HTMLElement>(".progress");
+      const tl = document.querySelector<HTMLElement>("[data-timeline]");
+      const tlFill = tl?.querySelector<HTMLElement>(".tl-line span");
+
+      // Scroll-linked: reading progress, sticky header state, timeline draw.
+      const onScroll = () => {
+        const h = document.documentElement;
+        const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+        progress?.style.setProperty("--p", String(p));
+        if (!reduce) document.documentElement.style.setProperty("--rot", String(h.scrollTop * 0.06));
+        bar?.classList.toggle("stuck", h.scrollTop > 80);
+        if (tl && tlFill) {
+          const r = tl.getBoundingClientRect();
+          const t = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
+          tlFill.style.setProperty("--t", String(t));
+          tl.querySelectorAll<HTMLElement>(".job").forEach((j) => {
+            j.classList.toggle("reached", j.getBoundingClientRect().top < innerHeight * 0.6);
+          });
+        }
+      };
+      addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      // One-time reveals, checked on scroll (few elements, cheap).
+      const pending = [...document.querySelectorAll<HTMLElement>(".reveal, .reveal-group")];
+      const check = () => {
+        for (let i = pending.length - 1; i >= 0; i--) {
+          if (reduce || pending[i].getBoundingClientRect().top < innerHeight * 0.88) {
+            pending[i].classList.add("in");
+            pending.splice(i, 1);
+          }
+        }
+      };
+      addEventListener("scroll", check, { passive: true });
+      addEventListener("resize", check);
+      check();
+      // Safety net: never leave text hidden if a reveal did not fire.
+      setTimeout(() => document.querySelectorAll(".reveal, .reveal-group").forEach((el) => el.classList.add("in")), 2500);
+    </script>
+  </body>
+</html>
