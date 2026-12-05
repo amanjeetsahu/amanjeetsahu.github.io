@@ -59,7 +59,7 @@ export const lines = [
     colour: "var(--line-ml)",
     lead: "Models in production, and an agentic assistant on top.",
     detail:
-      "A DeepAR demand-forecasting model that **cut forecasting time by 70–80%**, anomaly detection and leak analytics, served with KServe and Kubeflow. **AquaBot** is a multi-agent assistant built with LangGraph and Azure AI Foundry: RAG over live network data and documents, isolated per client, with evals (LLM-as-a-judge in Langfuse) and guardrails in Azure AI Foundry and in code, now piloting with utilities.",
+      "A DeepAR demand-forecasting model that **cut forecasting time by 70–80%**, anomaly detection and leak analytics, served with KServe and Kubeflow. **AquaBot** is a multi-agent assistant built with LangGraph and Azure AI Foundry: RAG with pgvector over live network data and documents, isolated per client, with evals (LLM-as-a-judge in Langfuse) and guardrails in Azure AI Foundry and in code, now piloting with utilities.",
   },
   {
     id: "infra",
@@ -79,9 +79,10 @@ export const experience = [
     current: true,
     points: [
       "Lead a **team of up to 10 engineers** across ML, data, platform, web and mobile; **promoted two engineers** to senior and lead roles; own the technical roadmap.",
-      "Introduced **code review, on-call, sprint planning, 1:1s and a career ladder**; the team **ships weekly** to staging and monthly to production.",
-      "Partner with the CEO and sales on client proposals and technical pre-sales; run **architecture reviews and build-or-buy calls**.",
-      "Built **AquaBot**, a multi-agent AI assistant (LangGraph, Azure AI Foundry) that answers operators' questions from live network data and documents with RAG, with evals (LLM-as-a-judge in Langfuse) and guardrails in Azure AI Foundry and in code; now piloting with utilities.",
+      "Introduced **Agile / Scrum, code review, on-call, 1:1s and a career ladder**; the team **ships weekly** to staging and monthly to production.",
+      "Work with our CEO and sales team to **win new utility clients**: I write the technical side of proposals and answer their engineers' questions in pre-sales. Inside the team, I review every major design before we build it and decide what we build ourselves and what we buy.",
+      "Run our multi-tenant SaaS on a **microservices architecture**, with the whole stack deployed on AKS.",
+      "Built **AquaBot**, a multi-agent AI assistant (LangGraph, Azure AI Foundry, pgvector) that answers operators' questions from live network data and documents with RAG, with evals (LLM-as-a-judge in Langfuse) and guardrails in Azure AI Foundry and in code; now piloting with utilities.",
       "Built, deployed and run **self-hosted internal platforms on AKS** for development and ML research teams: ML experimentation and serving, BI and SSO.",
       "Run the **data platform**: batch and streaming pipelines with Airflow, Dagster, Airbyte and Debezium CDC into PostgreSQL HA and MongoDB, with Superset for BI.",
       "**Cut cloud spend by about 25–30%** with cluster autoscaling and cost alerts; set up observability with Grafana, Loki and Tempo.",
@@ -137,9 +138,9 @@ export const education = {
 
 // Skills grouped by the product line they belong to.
 export const skills = [
-  { line: "lead", name: "Leading the team", items: ["Hiring and onboarding", "Mentoring and coaching", "Technical roadmap", "Architecture reviews", "Stakeholder management", "Technical pre-sales", "Sprint and release management", "AI coding tools (Claude Code, Cursor)"] },
-  { line: "web", name: "Web and mobile", items: ["System design", "Multi-tenant platforms", "REST APIs", "TypeScript", "React", "React Native", "Node.js", "Flask", "Frappe", "Mapbox"] },
+  { line: "lead", name: "Leading the team", items: ["Hiring and onboarding", "Mentoring and coaching", "Technical roadmap", "Architecture reviews", "Stakeholder management", "Technical pre-sales", "Agile / Scrum", "Sprint and release management", "AI coding tools (Claude Code, Cursor)"] },
+  { line: "web", name: "Web and mobile", items: ["System design", "Microservices", "Multi-tenant SaaS", "REST APIs", "TypeScript", "Go", "React", "React Native", "Node.js", "Flask", "Frappe", "Mapbox"] },
   { line: "data", name: "Data", items: ["Python", "SQL", "Bash", "Airflow", "Dagster", "Airbyte", "Debezium CDC", "PostgreSQL", "MongoDB", "Superset"] },
-  { line: "ml", name: "ML and agents", items: ["LLMs and multi-agent systems", "LangGraph", "Azure AI Foundry", "RAG", "LLM evals and guardrails (Langfuse)", "MCP", "PyTorch", "scikit-learn", "XGBoost", "Forecasting (DeepAR, Prophet)", "Kubeflow", "KServe"] },
-  { line: "infra", name: "Cloud and security", items: ["Azure", "Kubernetes (AKS)", "Docker", "Helm", "Argo CD", "Terraform", "GitLab CI", "Grafana LGTM", "Ansible", "SSO / OAuth", "ISO 27001", "Pen testing"] },
+  { line: "ml", name: "ML and agents", items: ["LLMs and multi-agent systems", "LangGraph", "Azure AI Foundry", "RAG", "Prompt engineering", "pgvector", "LLM evals and guardrails (Langfuse)", "MCP", "PyTorch", "scikit-learn", "XGBoost", "Forecasting (DeepAR, Prophet)", "Kubeflow", "KServe"] },
+  { line: "infra", name: "Cloud and security", items: ["Azure", "Kubernetes (AKS)", "Linux", "Docker", "Helm", "Argo CD", "Terraform", "GitLab CI", "Grafana LGTM", "Ansible", "SSO / OAuth", "ISO 27001", "Pen testing"] },
 ];

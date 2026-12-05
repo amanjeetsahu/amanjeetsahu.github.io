@@ -2,7 +2,7 @@ import {
   siReact, siTypescript, siNodedotjs, siPython, siFlask, siPostgresql, siMongodb,
   siApacheairflow, siKubernetes, siDocker, siHelm, siGrafana, siGitlab, siAnsible,
   siPytorch, siScikitlearn, siArgo, siLanggraph,
-  siFrappe, siMapbox, siGnubash, siAirbyte, siApachesuperset, siModelcontextprotocol, siTerraform, siClaude,
+  siFrappe, siMapbox, siGnubash, siAirbyte, siApachesuperset, siModelcontextprotocol, siTerraform, siClaude, siGo, siLinux,
 } from "simple-icons";
 
 type Icon = { title: string; path: string; hex: string; bg?: string; src?: string };
@@ -62,6 +62,9 @@ export const icons: Record<string, Icon> = {
   Kubeflow: siKubeflow,
   KServe: siKserve,
   Terraform: siTerraform,
+  Go: siGo,
+  Linux: siLinux,
+  pgvector: siPostgresql,
   "AI coding tools (Claude Code, Cursor)": siClaude,
 };
 
