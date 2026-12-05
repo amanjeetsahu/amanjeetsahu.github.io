@@ -3,7 +3,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/figtree";
 import "../styles/global.css";
 import { person, about, lines, experience, skills, education } from "../data/profile";
-import { icons, layerIcons } from "../data/icons";
+import { icons, clusterIcons, layerIcons } from "../data/icons";
 
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
 const asset = (p: string) => base + p;
@@ -12,15 +12,27 @@ const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const md = (t: string) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 const plain = (t: string) => t.replace(/\*\*/g, "");
 
-// Hero stack panel: every logo, grouped by the product layer it belongs to (same layers as "What I built").
-const stack: { name: string; tools: [string, string][] }[] = [
-  { name: "Web and mobile", tools: [["React", "React"], ["TypeScript", "TypeScript"], ["Node.js", "Node.js"], ["Flask", "Flask"], ["Frappe", "Frappe"], ["Mapbox", "Mapbox"]] },
-  { name: "Data", tools: [["PostgreSQL", "PostgreSQL"], ["MongoDB", "MongoDB"], ["Airflow", "Airflow"], ["Dagster", "Dagster"], ["Airbyte", "Airbyte"], ["Debezium CDC", "Debezium"], ["Superset", "Superset"]] },
-  { name: "ML and AI", tools: [["Python", "Python"], ["PyTorch", "PyTorch"], ["scikit-learn", "scikit-learn"], ["LangGraph", "LangGraph"], ["MCP", "MCP"], ["Kubeflow", "Kubeflow"], ["KServe", "KServe"], ["AI coding tools (Claude Code, Cursor)", "Claude Code"]] },
-  { name: "Cloud and platform", tools: [["Azure", "Azure"], ["Kubernetes (AKS)", "Kubernetes"], ["Docker", "Docker"], ["Helm", "Helm"], ["Argo CD", "Argo CD"], ["Terraform", "Terraform"], ["GitLab CI", "GitLab"], ["Grafana LGTM", "Grafana"], ["Ansible", "Ansible"], ["Linux", "Linux"], ["Bash", "Bash"], ["Go", "Go"]] },
-];
-let chipN = 0;
-const stackGroups = stack.map((g) => ({ name: g.name, chips: g.tools.map(([key, label]) => ({ item: icons[key], label, k: chipN++ })) }));
+// Hero cluster: every logo as a floating bubble (core stack biggest, near the centre). Start from a
+// sunflower spiral, then push overlapping bubbles apart so none touch. Box is 360 x 450 px; output in %.
+const core = ["Python", "Microsoft Azure", "Kubernetes", "LangGraph", "PyTorch", "React"];
+const mid = ["TypeScript", "PostgreSQL", "Docker", "Node.js", "Terraform", "Argo CD", "Apache Airflow", "GitLab", "Grafana", "Helm"];
+const rank = (t: string) => (core.includes(t) ? 0 : mid.includes(t) ? 1 : 2);
+const BW = 360, BH = 450, SIZE = [58, 46, 38], GAP = 7;
+const ordered = [...clusterIcons].sort((a, b) => rank(a.title) - rank(b.title));
+const golden = Math.PI * (3 - Math.sqrt(5));
+const pts = ordered.map((item, k) => {
+  const r = Math.sqrt((k + 0.5) / ordered.length), a = k * golden;
+  return { item, k, rk: rank(item.title), x: BW / 2 + r * Math.cos(a) * BW * 0.42, y: BH / 2 + r * Math.sin(a) * BH * 0.42 };
+});
+for (let it = 0; it < 300; it++) {
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const p = pts[i], q = pts[j], min = (SIZE[p.rk] + SIZE[q.rk]) / 2 + GAP;
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01;
+    if (d < min) { const push = (min - d) / 2, ux = dx / d, uy = dy / d; p.x -= ux * push; p.y -= uy * push; q.x += ux * push; q.y += uy * push; }
+  }
+  for (const p of pts) { const h = SIZE[p.rk] / 2 + 4; p.x = Math.min(BW - h, Math.max(h, p.x)); p.y = Math.min(BH - h, Math.max(h, p.y)); }
+}
+const bubbles = pts.map((p) => ({ item: p.item, k: p.k, x: +((p.x / BW) * 100).toFixed(2), y: +((p.y / BH) * 100).toFixed(2), size: (["l", "m", "s"] as const)[p.rk] }));
 ---
 <!doctype html>
 <html lang="en">
@@ -69,19 +81,11 @@ const stackGroups = stack.map((g) => ({ name: g.name, chips: g.tools.map(([key, 
           <canvas width="640" height="576"></canvas>
         </div>
 
-        <div class="stack" aria-label="Tools I built the product with">
-          {stackGroups.map((g) => (
-            <div class="stack-group">
-              <p class="stack-name">{g.name}</p>
-              <ul class="stack-chips">
-                {g.chips.map(({ item, label, k }) => (
-                  <li class="chip" style={`--k:${k}${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={label}>
-                    {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.path} fill={`#${item.hex}`} /></svg>}
-                    <span class="sr">{label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <div class="cluster" aria-hidden="true">
+          {bubbles.map(({ item, k, x, y, size }) => (
+            <span class={`chip chip-${size}`} style={`--k:${k};--d:${(4.5 + (k % 5) * 0.8).toFixed(1)}s;left:${x}%;top:${y}%${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={item.title}>
+              {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24"><path d={item.path} fill={`#${item.hex}`} /></svg>}
+            </span>
           ))}
         </div>
       </section>
