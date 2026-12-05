@@ -56,12 +56,22 @@ h3 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
 p { margin: 0; }
 
 /* Header: sticks with a frosted water tint once the hero scrolls away */
-.bar { position: sticky; top: 0; z-index: 5; transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 1.75rem; padding-bottom: 1.75rem; }
+.bar { position: sticky; top: 0; z-index: 5; transition: background-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); display: flex; align-items: center; gap: 1.5rem; padding-top: 1.25rem; padding-bottom: 1.25rem; }
 .bar.stuck { background: rgb(242 248 250 / 0.92); box-shadow: 0 0 0 100vmax rgb(242 248 250 / 0.92), 0 1px 0 100vmax var(--rule); clip-path: inset(0 -100vmax -1px); }
-.bar-name { font-family: var(--display); font-size: 1.375rem; color: var(--ink); text-decoration: none; }
-.bar nav { display: flex; gap: 1.5rem; }
-.bar nav a { color: var(--muted); text-decoration: none; font-size: 0.975rem; }
-.bar nav a:hover { color: var(--ink); text-decoration: underline; }
+.bar nav { margin-left: auto; }
+.bar-name { font-family: var(--display); font-size: 1.375rem; white-space: nowrap; color: var(--ink); text-decoration: none; }
+.bar nav { position: relative; display: flex; gap: 0.15rem; }
+.bar nav a { position: relative; z-index: 1; padding: 0.45rem 0.8rem; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.25s var(--ease-out); }
+.bar nav a:hover, .bar nav a[aria-current] { color: var(--ink); }
+.nav-mark {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: var(--water, #E0EEF2); opacity: 0;
+  transition: transform 0.45s var(--ease-out), width 0.45s var(--ease-out), opacity 0.3s var(--ease-out);
+}
+.bar-cta {
+  padding: 0.5rem 1.05rem; border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none;
+  font-size: 0.92rem; font-weight: 600; white-space: nowrap; transition: background-color 0.2s var(--ease-out);
+}
+.bar-cta:hover { background: var(--accent-deep); color: #fff; }
 
 /* Hero: water-light gradient behind the whole first screen */
 body::before {
@@ -71,15 +81,16 @@ body::before {
   mask-image: linear-gradient(#000 70%, transparent);
 }
 .hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--orbit); align-items: center; gap: 2rem;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 440px) minmax(0, 1fr); align-items: center; gap: 1.5rem;
   min-height: calc(100svh - 6rem); padding-bottom: 4rem;
 }
-h1 { font-size: clamp(3.25rem, 7.4vw, 6rem); line-height: 0.98; letter-spacing: -0.025em; }
+h1 { font-size: clamp(2.75rem, 4.4vw, 4.2rem); line-height: 0.98; letter-spacing: -0.025em; }
 h1 .hi { display: block; font-size: 0.42em; font-style: italic; letter-spacing: 0; color: var(--accent); margin-bottom: 0.35em; }
-.hero-role { font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.35; margin-top: 1.5rem; max-width: 30ch; color: var(--ink); }
+.hero-role { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.35; margin-top: 1.5rem; max-width: 30ch; color: var(--ink); }
 .hero-summary { margin-top: 1rem; max-width: 52ch; color: var(--text); }
 
-.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+.hero .btn { padding: 0.72rem 1.05rem; font-size: 0.95rem; }
 .btn {
   display: inline-flex; align-items: center; padding: 0.85rem 1.5rem; border-radius: 999px;
   border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 550;
@@ -89,28 +100,26 @@ h1 .hi { display: block; font-size: 0.42em; font-style: italic; letter-spacing: 
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
 
-/* The orbit: the one authored motion. Two rings of the tech he built with circle the photo. */
-.orbit { position: relative; width: var(--orbit); aspect-ratio: 1; justify-self: end; }
-.ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed rgb(15 37 48 / 0.14); transform: rotate(calc(var(--rot, 0) * 1deg)); }
-.ring-inner { inset: 24%; transform: rotate(calc(var(--rot, 0) * -1.6deg)); }
+/* Hero character: cut out (transparent background), sitting on the hero's bottom rule */
+.stage { align-self: end; margin-bottom: -4rem; position: relative; }
+.stage canvas {
+  display: block; width: 100%; height: auto;
+  opacity: 0; transform: translateY(16px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+}
+.stage.ready canvas { opacity: 1; transform: none; }
+/* Hero stack panel: the tools, grouped by product layer; chips pop in once, group by group */
+.stack { display: grid; gap: 1.35rem; justify-self: end; width: min(100%, 323px); }
+.stack-name { font-size: 0.85rem; font-weight: 550; color: var(--muted); margin-bottom: 0.55rem; }
+.stack-chips { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 0; }
 .chip {
-  position: absolute; width: 56px; height: 56px; margin: -28px; border-radius: 50%;
+  position: relative; width: 35px; height: 35px; border-radius: 50%; flex: none;
   background: var(--chip); display: grid; place-items: center;
-  box-shadow: 0 6px 16px rgb(var(--shadow) / 0.22);
-  transform: rotate(calc(var(--rot, 0) * -1deg));
-  animation: pop 0.7s var(--ease-out) both;
-  animation-delay: calc(0.25s + var(--k) * 45ms);
+  box-shadow: 0 4px 12px rgb(var(--shadow) / 0.16);
+  animation: pop 0.6s var(--ease-out) both; animation-delay: calc(0.5s + var(--k) * 28ms);
 }
-.ring-inner .chip { width: 48px; height: 48px; margin: -24px; transform: rotate(calc(var(--rot, 0) * 1.6deg)); }
-.chip svg { width: 26px; height: 26px; }
-.ring-inner .chip svg { width: 22px; height: 22px; }
-.photo {
-  position: absolute; left: 50%; top: 50%; width: var(--photo); height: var(--photo); margin: calc(var(--photo) / -2);
-  border-radius: 50%; object-fit: cover; border: 8px solid var(--chip);
-  box-shadow: 0 24px 50px rgb(var(--shadow) / 0.35); z-index: 1;
-}
-/* A hovered chip's ring lifts above the photo so its tooltip is never hidden */
-.ring:has(.chip:hover) { z-index: 2; }
+.chip svg { width: 18px; height: 18px; }
+.chip .logo-img { width: 21px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes pop { from { opacity: 0; scale: 0.4; } }
 .hi .wave { display: inline-block; transform-origin: 70% 75%; animation: wave 1.8s 0.6s ease-in-out 2; }
 @keyframes wave { 0%, 60%, 100% { rotate: 0deg; } 10%, 30% { rotate: 14deg; } 20%, 40% { rotate: -8deg; } }
@@ -162,13 +171,9 @@ section:not(.hero) { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(
 
 /* Tablet and phone */
 @media (max-width: 960px) {
-  :root { --orbit: min(78vw, 380px); --photo: 112px; }
-  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 1rem; gap: 3.5rem; }
-  .orbit { justify-self: center; margin-bottom: 1rem; }
-  .chip { width: 44px; height: 44px; margin: -22px; }
-  .chip svg { width: 22px; height: 22px; }
-  .ring-inner .chip { width: 38px; height: 38px; margin: -19px; }
-  .ring-inner .chip svg { width: 18px; height: 18px; }
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 1rem; gap: 2rem; }
+  .stage { width: min(100%, 380px); justify-self: center; margin-bottom: 0; }
+  .stack { justify-self: stretch; width: 100%; }
   .layer, .job, .skill-group { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
@@ -177,12 +182,15 @@ section:not(.hero) { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(
 }
 @media (max-width: 640px) {
   .bar nav { display: none; }
-  .bar { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .bar { padding-top: 1rem; padding-bottom: 1rem; }
+  .bar-cta { margin-left: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .chip, .hi .wave { animation: none; }
+  .nav-mark { transition: none; }
+  .stage canvas { transition: none; }
   .btn { transition: none; }
 }
 
@@ -252,13 +260,12 @@ section:not(.hero) { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(
 
 /* Raster brand marks (LangGraph pill): wider than tall, sized to the chip */
 .logo-img { width: 30px; height: auto; }
-.ring-inner .logo-img { width: 28px; }
 .logos .logo-img { width: 26px; }
 .skill .logo-img { width: auto; height: 18px; max-width: 30px; object-fit: contain; flex: none; }
 
 /* Logo name tooltips: on hover, every logo chip lifts and shows its name */
 [data-tip] { position: absolute; }
-.logos [data-tip] { position: relative; }
+.logos [data-tip], .stack [data-tip] { position: relative; }
 [data-tip]::after {
   content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 4px;
   padding: 0.3rem 0.6rem; border-radius: 8px; background: var(--ink); color: #fff;
@@ -269,7 +276,6 @@ section:not(.hero) { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(
 [data-tip]:hover::after { opacity: 1; translate: -50% 0; }
 .chip, .logos li { transition: scale 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out); }
 .chip:hover, .logos li:hover { scale: 1.12; z-index: 3; box-shadow: 0 10px 22px rgb(var(--shadow) / 0.32); }
-.orbit { pointer-events: auto; }
 
 /* About: lead paragraph plus a quick-facts panel */
 .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 4rem; align-items: start; }

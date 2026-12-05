@@ -68,7 +68,10 @@ export const icons: Record<string, Icon> = {
   "AI coding tools (Claude Code, Cursor)": siClaude,
 };
 
-// The two rings that orbit the photo in the hero.
+// Every distinct logo, for the hero cluster (registry order, duplicates such as React Native removed).
+export const clusterIcons = [...new Set(Object.values(icons))];
+
+// Core stack, kept for the cluster's size ranking.
 export const orbitOuter = [siReact, siTypescript, siNodedotjs, siPython, siPostgresql, siMongodb, siAzure, siKubernetes, siDocker, siArgoCd, siGitlab, siGrafana];
 export const orbitInner = [siApacheairflow, siPytorch, siLanggraphMark, siScikitlearn, siHelm, siFlask];
 

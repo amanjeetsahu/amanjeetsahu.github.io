@@ -3,7 +3,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/figtree";
 import "../styles/global.css";
 import { person, about, lines, experience, skills, education } from "../data/profile";
-import { icons, orbitOuter, orbitInner, layerIcons } from "../data/icons";
+import { icons, layerIcons } from "../data/icons";
 
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
 const asset = (p: string) => base + p;
@@ -12,14 +12,15 @@ const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const md = (t: string) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 const plain = (t: string) => t.replace(/\*\*/g, "");
 
-// Place n chips evenly around a ring; positions are percentages of the ring box.
-const ring = <T,>(items: T[], offset = 0) =>
-  items.map((item, k) => {
-    const a = (k / items.length) * 2 * Math.PI + offset;
-    return { item, x: 50 + 50 * Math.cos(a), y: 50 + 50 * Math.sin(a) };
-  });
-const outer = ring(orbitOuter);
-const inner = ring(orbitInner, Math.PI / 6);
+// Hero stack panel: every logo, grouped by the product layer it belongs to (same layers as "What I built").
+const stack: { name: string; tools: [string, string][] }[] = [
+  { name: "Web and mobile", tools: [["React", "React"], ["TypeScript", "TypeScript"], ["Node.js", "Node.js"], ["Flask", "Flask"], ["Frappe", "Frappe"], ["Mapbox", "Mapbox"]] },
+  { name: "Data", tools: [["PostgreSQL", "PostgreSQL"], ["MongoDB", "MongoDB"], ["Airflow", "Airflow"], ["Dagster", "Dagster"], ["Airbyte", "Airbyte"], ["Debezium CDC", "Debezium"], ["Superset", "Superset"]] },
+  { name: "ML and AI", tools: [["Python", "Python"], ["PyTorch", "PyTorch"], ["scikit-learn", "scikit-learn"], ["LangGraph", "LangGraph"], ["MCP", "MCP"], ["Kubeflow", "Kubeflow"], ["KServe", "KServe"], ["AI coding tools (Claude Code, Cursor)", "Claude Code"]] },
+  { name: "Cloud and platform", tools: [["Azure", "Azure"], ["Kubernetes (AKS)", "Kubernetes"], ["Docker", "Docker"], ["Helm", "Helm"], ["Argo CD", "Argo CD"], ["Terraform", "Terraform"], ["GitLab CI", "GitLab"], ["Grafana LGTM", "Grafana"], ["Ansible", "Ansible"], ["Linux", "Linux"], ["Bash", "Bash"], ["Go", "Go"]] },
+];
+let chipN = 0;
+const stackGroups = stack.map((g) => ({ name: g.name, chips: g.tools.map(([key, label]) => ({ item: icons[key], label, k: chipN++ })) }));
 ---
 <!doctype html>
 <html lang="en">
@@ -40,6 +41,7 @@ const inner = ring(orbitInner, Math.PI / 6);
     <header class="bar wrap">
       <a class="bar-name" href="#">{person.name}</a>
       <nav aria-label="Sections">
+        <span class="nav-mark" aria-hidden="true"></span>
         <a href="#about">About</a>
         <a href="#built">What I built</a>
         <a href="#experience">Experience</a>
@@ -47,6 +49,7 @@ const inner = ring(orbitInner, Math.PI / 6);
         <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
       </nav>
+      <a class="bar-cta" href={`mailto:${person.email}`}>Email me</a>
     </header>
 
     <main id="main">
@@ -62,22 +65,24 @@ const inner = ring(orbitInner, Math.PI / 6);
           </div>
         </div>
 
-        <div class="orbit" aria-hidden="true">
-          <div class="ring ring-outer">
-            {outer.map(({ item, x, y }, k) => (
-              <span class="chip" style={`--k:${k};left:${x.toFixed(2)}%;top:${y.toFixed(2)}%${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={item.title}>
-                {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24"><path d={item.path} fill={`#${item.hex}`} /></svg>}
-              </span>
-            ))}
-          </div>
-          <div class="ring ring-inner">
-            {inner.map(({ item, x, y }, k) => (
-              <span class="chip" style={`--k:${k + 12};left:${x.toFixed(2)}%;top:${y.toFixed(2)}%${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={item.title}>
-                {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24"><path d={item.path} fill={`#${item.hex}`} /></svg>}
-              </span>
-            ))}
-          </div>
-          <img class="photo" src={asset(person.photo)} alt="" width="400" height="400" />
+        <div class="stage" aria-hidden="true" data-sprite={asset("hero/sprite.jpg")}>
+          <canvas width="640" height="576"></canvas>
+        </div>
+
+        <div class="stack" aria-label="Tools I built the product with">
+          {stackGroups.map((g) => (
+            <div class="stack-group">
+              <p class="stack-name">{g.name}</p>
+              <ul class="stack-chips">
+                {g.chips.map(({ item, label, k }) => (
+                  <li class="chip" style={`--k:${k}${item.bg ? `;background:#${item.bg}` : ""}`} data-tip={label}>
+                    {item.src ? <img class="logo-img" src={asset(item.src)} alt="" /> : <svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.path} fill={`#${item.hex}`} /></svg>}
+                    <span class="sr">{label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -193,6 +198,121 @@ const inner = ring(orbitInner, Math.PI / 6);
     </main>
 
     <script>
+      // Hero character: a head turn (looking left, centre, looking right) cut from a 10 s clip into one
+      // horizontal sprite. Top row is colour, bottom row the matching alpha
+      // mask, so the background is fully transparent. The cursor's x picks a gaze; the shown frame
+      // eases toward it, cross-fading between neighbours, and settles back on centre when the mouse leaves.
+      {
+        const stage = document.querySelector<HTMLElement>(".stage");
+        const cvs = stage?.querySelector("canvas");
+        const ctx = cvs?.getContext("2d");
+        if (stage && cvs && ctx) {
+          const FW = 640, FH = 576, COUNT = 19, LAST = COUNT - 1, IDLE = 8;
+          // Measured pupil offset of each gaze frame (negative = looking left), so the cursor maps to
+          // how far the eyes have actually moved, not to a frame number. Monotonic, left to right.
+          const GAZE = [-0.188, -0.182, -0.165, -0.136, -0.128, -0.096, -0.044, -0.018, 0, 0.01, 0.02, 0.034, 0.051, 0.07, 0.09, 0.111, 0.121, 0.131, 0.136];
+          const toIndex = (g: number) => {
+            if (g <= GAZE[0]) return 0;
+            for (let i = 1; i <= LAST; i++) if (g <= GAZE[i]) return i - 1 + (g - GAZE[i - 1]) / (GAZE[i] - GAZE[i - 1]);
+            return LAST;
+          };
+          const frames: HTMLCanvasElement[] = [];
+          let cur = IDLE, target = IDLE, drawn = "", active = false, visible = true, raf = 0, last = 0;
+
+          // Bake each frame's alpha from the mask row once, on load.
+          const bake = (img: HTMLImageElement) => {
+            const tmp = document.createElement("canvas");
+            tmp.width = FW; tmp.height = FH * 2;
+            const t = tmp.getContext("2d", { willReadFrequently: true })!;
+            for (let i = 0; i < COUNT; i++) {
+              t.clearRect(0, 0, FW, FH * 2);
+              t.drawImage(img, i * FW, 0, FW, FH * 2, 0, 0, FW, FH * 2);
+              const rgb = t.getImageData(0, 0, FW, FH), mask = t.getImageData(0, FH, FW, FH).data;
+              for (let p = 3; p < rgb.data.length; p += 4) rgb.data[p] = mask[p - 3];
+              const f = document.createElement("canvas");
+              f.width = FW; f.height = FH;
+              f.getContext("2d")!.putImageData(rgb, 0, 0);
+              frames.push(f);
+            }
+          };
+          const paint = (a: number, b: number, f: number) => {
+            const key = `${a}:${b}:${Math.round(f * 40)}`;
+            if (key === drawn || !frames.length) return;
+            drawn = key;
+            ctx.clearRect(0, 0, FW, FH);
+            ctx.globalAlpha = 1;
+            ctx.drawImage(frames[a], 0, 0);
+            if (f > 0.02) { ctx.globalAlpha = f; ctx.drawImage(frames[b], 0, 0); }
+          };
+          const tick = (t: number) => {
+            const dt = Math.min(0.05, (t - (last || t)) / 1000);
+            last = t;
+            // Frame-rate independent easing: quick while tracking, a quick drift home when idle.
+            const k = 1 - Math.exp(-dt * (active ? 26 : 9));
+            cur += (target - cur) * k;
+            if (Math.abs(target - cur) < 0.01) cur = target;
+            const i = Math.floor(cur);
+            paint(i, Math.min(LAST, i + 1), cur - i);
+            raf = cur !== target && visible ? requestAnimationFrame(tick) : 0;
+            if (!raf) last = 0;
+          };
+          const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
+          const aim = (x: number) => {
+            const r = stage.getBoundingClientRect();
+            // Full gaze is reached about a quarter of the screen from his face (the headline already counts as far left).
+            const reach = Math.max(180, Math.min(420, innerWidth * 0.24));
+            const dx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / reach));
+            const shaped = Math.sign(dx) * Math.pow(Math.abs(dx), 0.75);
+            target = toIndex(shaped < 0 ? shaped * -GAZE[0] : shaped * GAZE[LAST]);
+            active = true; kick();
+          };
+          const rest = () => {
+            if (!active) return;
+            target = IDLE; active = false; kick();
+          };
+
+          const sprite = new Image();
+          sprite.onload = () => { bake(sprite); drawn = ""; paint(IDLE, IDLE, 0); stage.classList.add("ready"); };
+          sprite.src = stage.dataset.sprite!;
+          addEventListener("pointermove", (e) => { if (frames.length) aim(e.clientX); }, { passive: true });
+          document.documentElement.addEventListener("pointerleave", rest);
+          addEventListener("blur", rest);
+          addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") rest(); });
+          addEventListener("pointercancel", rest);
+          new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(stage);
+        }
+      }
+
+      // Nav: a marker slides under the link for the section in view.
+      {
+        const nav = document.querySelector<HTMLElement>(".bar nav");
+        const mark = nav?.querySelector<HTMLElement>(".nav-mark");
+        const links = [...(nav?.querySelectorAll<HTMLAnchorElement>("a[href^='#']") ?? [])];
+        const place = (a?: HTMLAnchorElement) => {
+          links.forEach((l) => l.toggleAttribute("aria-current", l === a));
+          if (!mark) return;
+          if (!a) { mark.style.opacity = "0"; return; }
+          mark.style.opacity = "1";
+          mark.style.transform = `translateX(${a.offsetLeft}px)`;
+          mark.style.width = `${a.offsetWidth}px`;
+        };
+        const seen = new Map<string, number>();
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+          pick();
+        }, { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.01, 0.5, 1] });
+        // The last section is short: at the bottom of the page it is the current one.
+        const pick = () => {
+          const h = document.documentElement;
+          if (h.scrollTop + h.clientHeight >= h.scrollHeight - 4) return place(links[links.length - 1]);
+          let best = "", r = 0;
+          seen.forEach((v, id) => { if (v > r) { r = v; best = id; } });
+          place(links.find((l) => l.hash === `#${best}`));
+        };
+        addEventListener("scroll", pick, { passive: true });
+        links.forEach((l) => { const t = document.querySelector(l.hash); if (t) io.observe(t); });
+      }
+
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.documentElement.classList.add("js");
       const bar = document.querySelector<HTMLElement>(".bar");
@@ -205,7 +325,6 @@ const inner = ring(orbitInner, Math.PI / 6);
         const h = document.documentElement;
         const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
         progress?.style.setProperty("--p", String(p));
-        if (!reduce) document.documentElement.style.setProperty("--rot", String(h.scrollTop * 0.06));
         bar?.classList.toggle("stuck", h.scrollTop > 80);
         if (tl && tlFill) {
           const r = tl.getBoundingClientRect();
