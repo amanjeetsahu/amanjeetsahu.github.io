@@ -142,5 +142,5 @@ export const skills = [
   { line: "web", name: "Web and mobile", items: ["System design", "Microservices", "Multi-tenant SaaS", "REST APIs", "TypeScript", "Go", "React", "React Native", "Node.js", "Flask", "Frappe", "Mapbox"] },
   { line: "data", name: "Data", items: ["Python", "SQL", "Bash", "Airflow", "Dagster", "Airbyte", "Debezium CDC", "PostgreSQL", "MongoDB", "Superset"] },
   { line: "ml", name: "ML and agents", items: ["LLMs and multi-agent systems", "LangGraph", "Azure AI Foundry", "RAG", "Prompt engineering", "pgvector", "LLM evals and guardrails (Langfuse)", "MCP", "PyTorch", "scikit-learn", "XGBoost", "Forecasting (DeepAR, Prophet)", "Kubeflow", "KServe"] },
-  { line: "infra", name: "Cloud and security", items: ["Azure", "Kubernetes (AKS)", "Linux", "Docker", "Helm", "Istio", "Argo CD", "Terraform", "GitLab CI", "Prometheus", "Grafana", "Mimir", "Ansible", "SSO / OAuth", "ISO 27001", "Pen testing"] },
+  { line: "infra", name: "Cloud and security", items: ["Azure", "Kubernetes (AKS)", "Linux", "Docker", "Helm", "Istio", "Argo CD", "Terraform", "GitLab CI", "Prometheus", "Grafana", "Mimir", "SSO / OAuth", "ISO 27001", "Pen testing"] },
 ];

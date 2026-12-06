@@ -1,6 +1,6 @@
 import {
   siReact, siTypescript, siNodedotjs, siPython, siFlask, siPostgresql, siMongodb,
-  siApacheairflow, siKubernetes, siDocker, siHelm, siGrafana, siPrometheus, siIstio, siGitlab, siAnsible,
+  siApacheairflow, siKubernetes, siDocker, siHelm, siGrafana, siPrometheus, siIstio, siGitlab,
   siPytorch, siScikitlearn, siArgo, siLanggraph,
   siFrappe, siMapbox, siGnubash, siAirbyte, siApachesuperset, siModelcontextprotocol, siTerraform, siClaude, siGo, siLinux,
 } from "simple-icons";
@@ -48,7 +48,6 @@ export const icons: Record<string, Icon> = {
   Prometheus: siPrometheus,
   Grafana: siGrafana,
   "GitLab CI": siGitlab,
-  Ansible: siAnsible,
   PyTorch: siPytorch,
   "scikit-learn": siScikitlearn,
   LangGraph: siLanggraphMark,
