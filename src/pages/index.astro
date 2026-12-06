@@ -299,9 +299,9 @@ const ICON = {
             const lo = Math.min(i, j), z = BLINKS.find(([a, b]) => lo >= a && lo < b);
             return Math.abs(W[j] - W[i]) + (z ? BLINK_COST / (z[1] - z[0]) : 0);
           };
-          // A move eases in and out along its whole path in 450-700 ms, longer paths taking longer.
+          // A move eases in and out along its whole path in 600-950 ms, longer paths taking longer.
           // A blink closes, then opens, in BLINK_S each.
-          const dur = (len: number) => Math.min(0.7, Math.max(0.45, 0.36 + len * 0.004)), BLINK_S = 0.18;
+          const dur = (len: number) => Math.min(0.95, Math.max(0.6, 0.48 + len * 0.0055)), BLINK_S = 0.18;
           // A leg either scrubs real frames a -> b, or cross-fades a -> b over a link (span: its full length, from: progress).
           type Leg = { a: number; b: number; hop: boolean; from: number; span: number; len: number };
           const frames: HTMLCanvasElement[] = [];
