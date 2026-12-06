@@ -17,14 +17,14 @@ const byTitle = Object.fromEntries(clusterIcons.map((c) => [c.title, c]));
 // Hero graph: the whole product as a layered stack. Each layer is a band with its label inside;
 // tools sit in fixed columns so links between layers drop straight through the gaps. Every link
 // is a real flow: ETL, CDC, BI, model serving, deploys. Box 380 x 484 px; output in %.
-const GW = 380, GH = 484, BAND = 64, STEP = 84, COL0 = 40, COLW = 50;
+const GW = 380, GH = 484, BAND = 64, STEP = 84, COL0 = 34, COLW = 48;
 const LAYERS: { name: string; tools: [string, number][] }[] = [
   { name: "Apps", tools: [["React", 1]] },
   { name: "APIs", tools: [["Python", 0], ["Node.js", 1], ["Frappe", 2]] },
   { name: "Data", tools: [["Apache Airflow", 0], ["PostgreSQL", 1], ["Debezium", 2], ["MongoDB", 3], ["Apache Superset", 4]] },
   { name: "ML & AI", tools: [["LangGraph", 1], ["PyTorch", 2], ["Kubeflow", 3]] },
-  { name: "Cloud", tools: [["Microsoft Azure", 0], ["Docker", 1], ["Helm", 2], ["Kubernetes", 3]] },
-  { name: "Ship & observe", tools: [["Terraform", 0], ["GitLab", 1], ["Argo CD", 2], ["Grafana", 3], ["Ansible", 4]] },
+  { name: "Cloud", tools: [["Microsoft Azure", 0], ["Docker", 1], ["Helm", 2], ["Kubernetes", 3], ["Istio", 4]] },
+  { name: "Ship & observe", tools: [["Terraform", 0], ["GitLab", 1], ["Argo CD", 2], ["Prometheus", 3], ["Grafana", 4], ["Ansible", 5]] },
 ];
 const pos: Record<string, [number, number]> = {};
 LAYERS.forEach((l, li) => l.tools.forEach(([t, c]) => (pos[t] = [COL0 + c * COLW, li * STEP + BAND / 2])));
@@ -38,7 +38,7 @@ const LINKS = [
   ["PyTorch", "Kubeflow"], // models are served through Kubeflow
   ["Kubeflow", "Kubernetes"], // Kubeflow runs inside Kubernetes
   ["LangGraph", "Microsoft Azure"], // Azure AI Foundry
-  ["Terraform", "Microsoft Azure"], ["Grafana", "Kubernetes"], ["GitLab", "Docker"], ["Argo CD", "Helm"],
+  ["Terraform", "Microsoft Azure"], ["Prometheus", "Kubernetes"], ["Prometheus", "Grafana"], ["Kubernetes", "Istio"], ["GitLab", "Docker"], ["Argo CD", "Helm"],
 ];
 const gx = (v: number) => +((v / GW) * 100).toFixed(2), gy = (v: number) => +((v / GH) * 100).toFixed(2);
 let gk = 0;

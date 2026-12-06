@@ -67,7 +67,7 @@ export const lines = [
     colour: "var(--line-infra)",
     lead: "One deployment that runs on our Azure cloud, a client's cloud or on-prem servers.",
     detail:
-      "Self-hosted platforms on Azure Kubernetes (AKS) with Helm; infrastructure as code with Terraform, shipped through GitOps CI/CD (GitLab Pipelines, Argo CD); Grafana, Loki and Tempo for observability; cluster autoscaling and cost alerts that **cut cloud spend by about 25–30%**. Secured to **ISO 27001**.",
+      "Self-hosted platforms on Azure Kubernetes (AKS) with Helm; infrastructure as code with Terraform, shipped through GitOps CI/CD (GitLab Pipelines, Argo CD); Grafana, Prometheus and Mimir for observability; cluster autoscaling and cost alerts that **cut cloud spend by about 25–30%**. Secured to **ISO 27001**.",
   },
 ];
 
@@ -85,7 +85,7 @@ export const experience = [
       "Built **AquaBot**, a multi-agent AI assistant (LangGraph, Azure AI Foundry, pgvector) that answers operators' questions from live network data and documents with RAG, with evals (LLM-as-a-judge in Langfuse) and guardrails in Azure AI Foundry and in code; now piloting with utilities.",
       "Built, deployed and run **self-hosted internal platforms on AKS** for development and ML research teams: ML experimentation and serving, BI and SSO.",
       "Run the **data platform**: batch and streaming pipelines with Airflow, Dagster, Airbyte and Debezium CDC into PostgreSQL HA and MongoDB, with Superset for BI.",
-      "**Cut cloud spend by about 25–30%** with cluster autoscaling and cost alerts; set up observability with Grafana, Loki and Tempo.",
+      "**Cut cloud spend by about 25–30%** with cluster autoscaling and cost alerts; set up observability with Grafana, Prometheus and Mimir.",
       "Manage **infrastructure as code** with Terraform and ship through **GitOps CI/CD** (GitLab Pipelines, Argo CD).",
       "Led **ISO 27001 certification** as **Information Security Officer**: wrote the policies and risk framework and ran the audits; now oversee application and infrastructure security.",
     ],
@@ -142,5 +142,5 @@ export const skills = [
   { line: "web", name: "Web and mobile", items: ["System design", "Microservices", "Multi-tenant SaaS", "REST APIs", "TypeScript", "Go", "React", "React Native", "Node.js", "Flask", "Frappe", "Mapbox"] },
   { line: "data", name: "Data", items: ["Python", "SQL", "Bash", "Airflow", "Dagster", "Airbyte", "Debezium CDC", "PostgreSQL", "MongoDB", "Superset"] },
   { line: "ml", name: "ML and agents", items: ["LLMs and multi-agent systems", "LangGraph", "Azure AI Foundry", "RAG", "Prompt engineering", "pgvector", "LLM evals and guardrails (Langfuse)", "MCP", "PyTorch", "scikit-learn", "XGBoost", "Forecasting (DeepAR, Prophet)", "Kubeflow", "KServe"] },
-  { line: "infra", name: "Cloud and security", items: ["Azure", "Kubernetes (AKS)", "Linux", "Docker", "Helm", "Argo CD", "Terraform", "GitLab CI", "Grafana LGTM", "Ansible", "SSO / OAuth", "ISO 27001", "Pen testing"] },
+  { line: "infra", name: "Cloud and security", items: ["Azure", "Kubernetes (AKS)", "Linux", "Docker", "Helm", "Istio", "Argo CD", "Terraform", "GitLab CI", "Prometheus", "Grafana", "Mimir", "Ansible", "SSO / OAuth", "ISO 27001", "Pen testing"] },
 ];
