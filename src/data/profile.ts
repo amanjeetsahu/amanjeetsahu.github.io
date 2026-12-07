@@ -35,7 +35,7 @@ export const lines = [
     colour: "var(--line-web)",
     lead: "A multi-tenant web platform utilities use to run and analyse their networks.",
     detail:
-      "Built **from 0 to 1** as lead full-stack engineer: React front end, Flask, Node.js and Frappe services, REST APIs, and Mapbox geospatial dashboards that turn sensor data into alerts.",
+      "Built **from 0 to 1**: React front end, Flask, Node.js and Frappe services, REST APIs, and Mapbox geospatial dashboards that turn sensor data into alerts.",
   },
   {
     id: "mobile",
@@ -98,7 +98,7 @@ export const experience = [
     points: [
       "Built the **platform from 0 to 1**, including its infrastructure, that operations teams use to find leaks and faulty meters.",
       "Designed the **multi-tenant architecture** so one product deploys on our cloud, client clouds or on-prem.",
-      "As **lead full-stack engineer**, shipped the web and mobile apps (React, React Native), backend services and REST APIs (Flask, Node.js, Frappe).",
+      "Shipped the platform's **web and mobile apps** (React, React Native), backend services and REST APIs (Flask, Node.js, Frappe).",
       "Turned **sensor data into alerts and work orders** for field teams, with geospatial dashboards in Mapbox.",
       "Took **ML models to production** as batch jobs and live APIs; onboarded utilities across **5 Indian states**; managed and mentored a small team.",
     ],
