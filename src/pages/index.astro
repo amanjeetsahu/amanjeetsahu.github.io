@@ -111,7 +111,7 @@ const ICON = {
           </div>
         </div>
 
-        <div class="stage" aria-hidden="true" data-sprite={asset("hero/poses.jpg")}>
+        <div class="stage" aria-hidden="true" data-sprite={asset("hero/poses.jpg")} data-typing={asset("hero/typing.jpg")}>
           <canvas width="400" height="360"></canvas>
         </div>
 
@@ -271,13 +271,20 @@ const ICON = {
       // Top row of the sprite is colour, bottom row the alpha mask. The cursor's position picks a pose; the shown
       // frame travels to it along the shortest real path, so every move plays real in-between frames.
       // He blinks every few seconds while resting on the centre pose.
+      // A second strip (typing.jpg, 60 frames of a later clip of the same character) follows the ring: centre,
+      // a glance down, then head down typing. It joins the ring at the centre pose (the two frames look alike).
+      // The page opens on him typing, played slowly back and forth; with the mouse still for 4 s, or off the
+      // page, he goes back to it.
       {
         const stage = document.querySelector<HTMLElement>(".stage");
         const cvs = stage?.querySelector("canvas");
         const ctx = cvs?.getContext("2d");
         if (stage && cvs && ctx) {
-          const FW = 400, FH = 360, COUNT = 125, LAST = COUNT - 1;
-          const POSE = { rd: 0, r: 20, c: 44, l: 50, ld: 74, lu: 91 } as const;
+          const FW = 400, FH = 360, RING = 125, COUNT = RING + 60, LAST = COUNT - 1;
+          const POSE = { rd: 0, r: 20, c: 44, l: 50, ld: 74, lu: 91, t: 156 } as const;
+          const TYPE: [number, number] = [156, 181], TYPE_S = 3.6; // typing loop ends; each way takes TYPE_S
+          const IDLE_MS = 4000;
+          const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
           const BLINK_SHUT = 30; // both eyes shut, centre gaze (frame 182 of the clip)
           // How far the picture has changed by each frame (running sum of frame-to-frame pixel difference), so
           // travel is paced by visible motion rather than frame count.
@@ -287,12 +294,17 @@ const ICON = {
             51, 53.1, 55.3, 57.6, 59.9, 62, 63.9, 65.7, 67.2, 68.6, 69.8, 70.6, 71.3, 71.9, 72.2, 72.5, 73, 73.8, 74.2, 74.9,
             75.8, 77.3, 79.1, 81, 83, 85, 86.9, 88.6, 90, 91.4, 92.4, 93.3, 94.9, 95.8, 97.1, 98.3, 99.8, 101.3, 102.7, 104.1,
             105.3, 106.4, 107.9, 109.6, 110.1, 111.7, 113, 114.5, 116, 117.7, 119.2, 120.6, 121.8, 122.9, 124.6, 126, 127.4, 127.8, 128.5, 129.8,
-            130.8, 131.9, 133.7, 135.4, 136.1];
+            130.8, 131.9, 133.7, 135.4, 136.1,
+            // typing strip (its own stretch: never stepped into from frame RING - 1)
+            236.1, 236.95, 237.77, 238.59, 239.25, 240.28, 241.2, 241.79, 242.55, 243.17, 243.99, 245.08, 246.55, 247.95, 249.56, 251.35, 253.35, 255.21, 257.17, 259.13,
+            261.24, 262.9, 264.47, 265.82, 267.23, 268.08, 268.82, 269.51, 270.45, 271.25, 272.16, 273.08, 274.25, 275.13, 275.79, 276.67, 277.62, 278.68, 279.56, 280.48,
+            281.28, 282.18, 282.76, 283.48, 284.37, 285.54, 286.52, 287.5, 288.37, 289.41, 290.13, 290.79, 291.46, 292.38, 293.16, 293.97, 294.75, 295.63, 296.35, 297.25];
           // Links between frames that look the same but sit apart on the track: [a, b, visible length, routing cost].
           // 124 -> 0 closes the ring; 103 and 102 (centre and eyes-left on the way back from up-left) match 43 and 50.
           // A link shows as a cross-fade over its (tiny) visible length. Its routing cost carries a margin, so the
           // main track wins unless the link saves real travel (up-left <-> centre, eyes left or right).
-          const LINKS: [number, number, number, number][] = [[LAST, 0, 0.2, 0.2], [103, 43, 1.1, 9.1], [102, 50, 1.44, 9.44]];
+          // RING -> centre 44 joins the typing strip to the ring.
+          const LINKS: [number, number, number, number][] = [[RING - 1, 0, 0.2, 0.2], [103, 43, 1.1, 9.1], [102, 50, 1.44, 9.44], [44, RING, 0.3, 3]];
           // The two blinks on the way back (frames 94-100 and 105-111) are fine in passing, but a route that
           // avoids one is preferred when it is about as long.
           const BLINKS: [number, number][] = [[94, 100], [105, 111]], BLINK_COST = 10;
@@ -308,17 +320,17 @@ const ICON = {
           // A leg either scrubs real frames a -> b, or cross-fades a -> b over a link (span: its full length, from: progress).
           type Leg = { a: number; b: number; hop: boolean; from: number; span: number; len: number };
           const frames: HTMLCanvasElement[] = [];
-          let cur: number = POSE.c, target: number = POSE.c, pose: keyof typeof POSE = "c";
-          let drawn = "", visible = true, raf = 0, last = 0, blinking = 0, idleTimer = 0;
+          let cur: number = POSE.t, target: number = POSE.t, pose: keyof typeof POSE = "t"; // the page opens on him typing
+          let drawn = "", visible = true, raf = 0, last = 0, blinking = 0, idleTimer = 0, typeTimer = 0;
           let hop = 0, hopFrom = 0, hopTo = 0, hopSpan = 1; // hop: cross-fade progress 0..1 (0 = not hopping)
           // The move under way: its legs, total length L (in W units), duration T (s), start speed v0, progress u.
           let legs: Leg[] = [], L = 0, T = 1, v0 = 0, u = 1;
 
-          const bake = (img: HTMLImageElement) => {
+          const bake = (img: HTMLImageElement, n: number) => {
             const tmp = document.createElement("canvas");
             tmp.width = FW; tmp.height = FH * 2;
             const t = tmp.getContext("2d", { willReadFrequently: true })!;
-            for (let i = 0; i < COUNT; i++) {
+            for (let i = 0; i < n; i++) {
               t.clearRect(0, 0, FW, FH * 2);
               t.drawImage(img, i * FW, 0, FW, FH * 2, 0, 0, FW, FH * 2);
               const rgb = t.getImageData(0, 0, FW, FH), mask = t.getImageData(0, FH, FW, FH).data;
@@ -375,7 +387,7 @@ const ICON = {
               dist[hopTo] = hopSpan * (1 - hop); start[hopTo] = [{ a: hopFrom, b: hopTo, hop: true, from: hop, span: hopSpan, len: dist[hopTo] }];
               dist[hopFrom] = hopSpan * hop; start[hopFrom] = [{ a: hopTo, b: hopFrom, hop: true, from: 1 - hop, span: hopSpan, len: dist[hopFrom] }];
             } else {
-              const i0 = Math.floor(cur), i1 = Math.min(LAST, i0 + 1), w = wAt(cur);
+              const i0 = Math.floor(cur), i1 = i0 === RING - 1 ? i0 : Math.min(LAST, i0 + 1), w = wAt(cur);
               dist[i0] = w - W[i0]; start[i0] = [{ a: cur, b: i0, hop: false, from: 0, span: 1, len: dist[i0] }];
               if (i1 !== i0) { dist[i1] = W[i1] - w; start[i1] = [{ a: cur, b: i1, hop: false, from: 0, span: 1, len: dist[i1] }]; }
             }
@@ -385,8 +397,8 @@ const ICON = {
               if (n < 0 || n === goal) break;
               done[n] = true;
               const relax = (m: number, c: number, link: number) => { if (dist[n] + c < dist[m]) { dist[m] = dist[n] + c; prev[m] = n; via[m] = link; } };
-              if (n > 0) relax(n - 1, stepCost(n, n - 1), -1);
-              if (n < LAST) relax(n + 1, stepCost(n, n + 1), -1);
+              if (n > 0 && n !== RING) relax(n - 1, stepCost(n, n - 1), -1);
+              if (n < LAST && n !== RING - 1) relax(n + 1, stepCost(n, n + 1), -1);
               LINKS.forEach(([a, b, , c], k) => { if (n === a) relax(b, c, k); else if (n === b) relax(a, c, k); });
             }
             const path: number[] = [];
@@ -423,7 +435,11 @@ const ICON = {
               else {
                 hop = 0; cur = legs[legs.length - 1].b;
                 if (blinking === 1) { blinking = 2; plan(target, BLINK_S); } // eyes shut: open them again
-                else blinking = 0;
+                else {
+                  blinking = 0;
+                  // Typing: play the loop the other way.
+                  if (pose === "t" && !still) plan(Math.abs(cur - TYPE[0]) < 0.5 ? TYPE[1] : TYPE[0], TYPE_S);
+                }
               }
             }
             paint();
@@ -445,7 +461,7 @@ const ICON = {
             const fx = r.left + r.width / 2, fy = r.top + r.height * 0.32;
             const reach = Math.max(180, Math.min(420, innerWidth * 0.22));
             const dx = (x - fx) / reach, dy = (y - fy) / Math.max(160, r.height * 0.45);
-            const side = pose === "c" ? 0.35 : 0.25;
+            const side = pose === "c" || pose === "t" ? 0.35 : 0.25;
             // Left: enter down-left past 0.45, up-left past -0.6; between them he looks level left.
             const vert = 0.4;
             let next: keyof typeof POSE = "c";
@@ -459,15 +475,19 @@ const ICON = {
             else if (dx > side) next = dy > vert ? "rd" : "r";
             if (next !== pose) go(next);
           };
-          const rest = () => { if (pose !== "c") go("c"); };
+          const rest = () => { clearTimeout(typeTimer); if (pose !== "t") go("t"); }; // back to typing
+          const idle = () => { clearTimeout(typeTimer); typeTimer = window.setTimeout(rest, IDLE_MS); };
 
-          const sprite = new Image();
-          sprite.onload = () => { bake(sprite); sprite.src = ""; drawn = ""; paint(); stage.classList.add("ready"); idleBlinks(); };
-          sprite.src = stage.dataset.sprite!;
-          addEventListener("pointermove", (e) => { if (frames.length) aim(e.clientX, e.clientY); }, { passive: true });
+          const load = (src: string) => { const im = new Image(); im.src = src; return im.decode().then(() => im); };
+          Promise.all([load(stage.dataset.sprite!), load(stage.dataset.typing!)]).then(([ring, typing]) => {
+            bake(ring, RING); bake(typing, COUNT - RING);
+            drawn = ""; paint(); stage.classList.add("ready"); idleBlinks();
+            if (!still) plan(TYPE[1], TYPE_S);
+          });
+          addEventListener("pointermove", (e) => { if (frames.length) { aim(e.clientX, e.clientY); idle(); } }, { passive: true });
           document.documentElement.addEventListener("pointerleave", rest);
           addEventListener("blur", rest);
-          addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") rest(); });
+          addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") idle(); });
           addEventListener("pointercancel", rest);
           new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(stage);
         }
