@@ -273,7 +273,7 @@ const ICON = {
       // He blinks every few seconds while resting on the centre pose.
       // A second strip (typing.jpg, 60 frames of a later clip of the same character) follows the ring: centre,
       // a glance down, then head down typing. It joins the ring at the centre pose (the two frames look alike).
-      // The page opens on him typing, played slowly back and forth; with the mouse still for 4 s, or off the
+      // The page opens on him typing, played slowly back and forth; with the mouse still for 2 s, or off the
       // page, he goes back to it.
       {
         const stage = document.querySelector<HTMLElement>(".stage");
@@ -283,7 +283,7 @@ const ICON = {
           const FW = 400, FH = 360, RING = 125, COUNT = RING + 60, LAST = COUNT - 1;
           const POSE = { rd: 0, r: 20, c: 44, l: 50, ld: 74, lu: 91, t: 156 } as const;
           const TYPE: [number, number] = [156, 181], TYPE_S = 3.6; // typing loop ends; each way takes TYPE_S
-          const IDLE_MS = 4000;
+          const IDLE_MS = 2000;
           const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
           const BLINK_SHUT = 30; // both eyes shut, centre gaze (frame 182 of the clip)
           // How far the picture has changed by each frame (running sum of frame-to-frame pixel difference), so
