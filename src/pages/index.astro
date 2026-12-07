@@ -448,9 +448,9 @@ const ICON = {
             if (!raf) last = 0;
           };
           const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
-          // Into typing he glances down at the laptop, then bows his head: played a little slower than other moves (TO_TYPE_S) so the
+          // Into typing he glances down at the laptop, then bows his head: played over TO_TYPE_S so the
           // glance reads as looking down, not a flick sideways. Out of typing a little quicker.
-          const TO_TYPE_S = 1.2, FROM_TYPE_S = 0.9;
+          const TO_TYPE_S = 0.8, FROM_TYPE_S = 0.7;
           const go = (p: keyof typeof POSE) => {
             const was = pose; pose = p; target = POSE[p]; blinking = 0;
             plan(target, p === "t" ? TO_TYPE_S : was === "t" ? FROM_TYPE_S : 0);
