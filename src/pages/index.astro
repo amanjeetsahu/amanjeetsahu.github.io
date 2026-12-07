@@ -111,7 +111,7 @@ const ICON = {
           </div>
         </div>
 
-        <div class="stage" aria-hidden="true" data-sprite={asset("hero/poses.jpg")} data-typing={asset("hero/typing.jpg")}>
+        <div class="stage" aria-hidden="true" data-sprite={asset("hero/poses.jpg")} data-typing={asset("hero/typing.jpg")} data-up={asset("hero/up.jpg")}>
           <canvas width="400" height="360"></canvas>
         </div>
 
@@ -274,14 +274,16 @@ const ICON = {
       // A second strip (typing.jpg, 60 frames of a later clip of the same character) follows the ring: centre,
       // a glance down, then head down typing. It joins the ring at the centre pose (the two frames look alike).
       // The page opens on him typing, played slowly back and forth; with the mouse still for 2 s, or off the
-      // page, he goes back to it.
+      // page, he goes back to it. A third strip (up.jpg, 24 frames of the same later clip) is him looking up: it
+      // joins the ring's blink by a short cross-fade, so with the cursor above his head he blinks and looks up.
       {
         const stage = document.querySelector<HTMLElement>(".stage");
         const cvs = stage?.querySelector("canvas");
         const ctx = cvs?.getContext("2d");
         if (stage && cvs && ctx) {
-          const FW = 400, FH = 360, RING = 125, COUNT = RING + 60, LAST = COUNT - 1;
-          const POSE = { rd: 0, r: 20, c: 44, l: 50, ld: 74, lu: 91, t: 156 } as const;
+          const FW = 400, FH = 360, RING = 125, UP = RING + 60, COUNT = UP + 24, LAST = COUNT - 1;
+          const STARTS = [RING, UP]; // first frame of each added strip: no step into it from the frame before
+          const POSE = { rd: 0, r: 20, c: 44, l: 50, ld: 74, lu: 91, t: 156, u: 208 } as const;
           const TYPE: [number, number] = [156, 181], TYPE_S = 3.6; // typing loop ends; each way takes TYPE_S
           const IDLE_MS = 2000;
           const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -298,13 +300,16 @@ const ICON = {
             // typing strip (its own stretch: never stepped into from frame RING - 1)
             236.1, 236.95, 237.77, 238.59, 239.25, 240.28, 241.2, 241.79, 242.55, 243.17, 243.99, 245.08, 246.55, 247.95, 249.56, 251.35, 253.35, 255.21, 257.17, 259.13,
             261.24, 262.9, 264.47, 265.82, 267.23, 268.08, 268.82, 269.51, 270.45, 271.25, 272.16, 273.08, 274.25, 275.13, 275.79, 276.67, 277.62, 278.68, 279.56, 280.48,
-            281.28, 282.18, 282.76, 283.48, 284.37, 285.54, 286.52, 287.5, 288.37, 289.41, 290.13, 290.79, 291.46, 292.38, 293.16, 293.97, 294.75, 295.63, 296.35, 297.25];
+            281.28, 282.18, 282.76, 283.48, 284.37, 285.54, 286.52, 287.5, 288.37, 289.41, 290.13, 290.79, 291.46, 292.38, 293.16, 293.97, 294.75, 295.63, 296.35, 297.25,
+            // look-up strip (its own stretch)
+            397.25, 398.88, 400.64, 402.38, 404.29, 406.06, 407.8, 409.4, 411.15, 412.72, 414.22, 415.61, 417.1, 418.49, 419.67, 420.58, 421.47, 422.45, 423.34, 424.11,
+            424.67, 425.27, 425.84, 426.06];
           // Links between frames that look the same but sit apart on the track: [a, b, visible length, routing cost].
           // 124 -> 0 closes the ring; 103 and 102 (centre and eyes-left on the way back from up-left) match 43 and 50.
           // A link shows as a cross-fade over its (tiny) visible length. Its routing cost carries a margin, so the
           // main track wins unless the link saves real travel (up-left <-> centre, eyes left or right).
           // RING -> centre 44 joins the typing strip to the ring.
-          const LINKS: [number, number, number, number][] = [[RING - 1, 0, 0.2, 0.2], [103, 43, 1.1, 9.1], [102, 50, 1.44, 9.44], [44, RING, 0.3, 3]];
+          const LINKS: [number, number, number, number][] = [[RING - 1, 0, 0.2, 0.2], [103, 43, 1.1, 9.1], [102, 50, 1.44, 9.44], [44, RING, 0.3, 3], [106, UP, 2.5, 6]];
           // The two blinks on the way back (frames 94-100 and 105-111) are fine in passing, but a route that
           // avoids one is preferred when it is about as long.
           const BLINKS: [number, number][] = [[94, 100], [105, 111]], BLINK_COST = 10;
@@ -387,7 +392,7 @@ const ICON = {
               dist[hopTo] = hopSpan * (1 - hop); start[hopTo] = [{ a: hopFrom, b: hopTo, hop: true, from: hop, span: hopSpan, len: dist[hopTo] }];
               dist[hopFrom] = hopSpan * hop; start[hopFrom] = [{ a: hopTo, b: hopFrom, hop: true, from: 1 - hop, span: hopSpan, len: dist[hopFrom] }];
             } else {
-              const i0 = Math.floor(cur), i1 = i0 === RING - 1 ? i0 : Math.min(LAST, i0 + 1), w = wAt(cur);
+              const i0 = Math.floor(cur), i1 = STARTS.includes(i0 + 1) ? i0 : Math.min(LAST, i0 + 1), w = wAt(cur);
               dist[i0] = w - W[i0]; start[i0] = [{ a: cur, b: i0, hop: false, from: 0, span: 1, len: dist[i0] }];
               if (i1 !== i0) { dist[i1] = W[i1] - w; start[i1] = [{ a: cur, b: i1, hop: false, from: 0, span: 1, len: dist[i1] }]; }
             }
@@ -397,8 +402,8 @@ const ICON = {
               if (n < 0 || n === goal) break;
               done[n] = true;
               const relax = (m: number, c: number, link: number) => { if (dist[n] + c < dist[m]) { dist[m] = dist[n] + c; prev[m] = n; via[m] = link; } };
-              if (n > 0 && n !== RING) relax(n - 1, stepCost(n, n - 1), -1);
-              if (n < LAST && n !== RING - 1) relax(n + 1, stepCost(n, n + 1), -1);
+              if (n > 0 && !STARTS.includes(n)) relax(n - 1, stepCost(n, n - 1), -1);
+              if (n < LAST && !STARTS.includes(n + 1)) relax(n + 1, stepCost(n, n + 1), -1);
               LINKS.forEach(([a, b, , c], k) => { if (n === a) relax(b, c, k); else if (n === b) relax(a, c, k); });
             }
             const path: number[] = [];
@@ -447,7 +452,13 @@ const ICON = {
             if (!raf) last = 0;
           };
           const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
-          const go = (p: keyof typeof POSE) => { pose = p; target = POSE[p]; blinking = 0; plan(target); };
+          // Into typing he glances down at the laptop, then bows his head: played near real speed (TO_TYPE_S) so the
+          // glance reads as looking down, not a flick sideways. Out of typing a little quicker.
+          const TO_TYPE_S = 1.8, FROM_TYPE_S = 1.2;
+          const go = (p: keyof typeof POSE) => {
+            const was = pose; pose = p; target = POSE[p]; blinking = 0;
+            plan(target, p === "t" ? TO_TYPE_S : was === "t" ? FROM_TYPE_S : 0);
+          };
           const idleBlinks = () => {
             clearTimeout(idleTimer);
             idleTimer = window.setTimeout(() => {
@@ -473,14 +484,15 @@ const ICON = {
               else next = dy > 0.45 ? "ld" : dy < -0.6 ? "lu" : "l";
             }
             else if (dx > side) next = dy > vert ? "rd" : "r";
+            else if (dy < (pose === "u" ? -0.4 : -0.55)) next = "u"; // cursor above his head: look up
             if (next !== pose) go(next);
           };
           const rest = () => { clearTimeout(typeTimer); if (pose !== "t") go("t"); }; // back to typing
           const idle = () => { clearTimeout(typeTimer); typeTimer = window.setTimeout(rest, IDLE_MS); };
 
           const load = (src: string) => { const im = new Image(); im.src = src; return im.decode().then(() => im); };
-          Promise.all([load(stage.dataset.sprite!), load(stage.dataset.typing!)]).then(([ring, typing]) => {
-            bake(ring, RING); bake(typing, COUNT - RING);
+          Promise.all([load(stage.dataset.sprite!), load(stage.dataset.typing!), load(stage.dataset.up!)]).then(([ring, typing, up]) => {
+            bake(ring, RING); bake(typing, UP - RING); bake(up, COUNT - UP);
             drawn = ""; paint(); stage.classList.add("ready"); idleBlinks();
             if (!still) plan(TYPE[1], TYPE_S);
           });
