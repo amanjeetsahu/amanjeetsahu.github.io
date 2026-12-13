@@ -59,7 +59,7 @@ export const lines = [
     colour: "var(--line-ml)",
     lead: "Models in production, and an agentic assistant on top.",
     detail:
-      "A DeepAR demand-forecasting model that **cut forecasting time by 70–80%**, anomaly detection and leak analytics, served with KServe and Kubeflow. **AquaBot** is a multi-agent assistant that answers operators' questions from live network data and documents with RAG, isolated per client, built with LangChain, LangGraph, Azure AI Foundry, pgvector, n8n (self-hosted) and Langfuse (LLM-as-a-judge evals), with guardrails in Azure AI Foundry and in code, now piloting with utilities.",
+      "A DeepAR demand-forecasting model that **cut forecasting time by 70–80%**, anomaly detection and leak analytics, served with KServe and Kubeflow. **AquaBot** is a multi-agent assistant that answers operators' questions from live network data and documents with RAG, isolated per client, built with LangChain, LangGraph, Azure AI Foundry, pgvector, n8n (self-hosted) and Langfuse (LLM-as-a-judge evals), with guardrails in Azure AI Foundry and in code, now in production with utilities.",
   },
   {
     id: "infra",
@@ -82,7 +82,7 @@ export const experience = [
       "Introduced **Agile / Scrum, code review, on-call, 1:1s and a career ladder**; the team **ships weekly** to staging and monthly to production.",
       "Work with our CEO and sales team to **win new utility clients**: I write the technical side of proposals and answer their engineers' questions in pre-sales. Inside the team, I review every major design before we build it and decide what we build ourselves and what we buy.",
       "Run our multi-tenant SaaS on a **microservices architecture**, with the whole stack deployed on AKS.",
-      "Built **AquaBot**, a multi-agent AI assistant that answers operators' questions from live network data and documents with RAG; tools: LangChain, LangGraph, Azure AI Foundry, pgvector, n8n (self-hosted) and Langfuse (LLM-as-a-judge evals), with guardrails in Azure AI Foundry and in code; now piloting with utilities.",
+      "Built **AquaBot**, a multi-agent AI assistant that answers operators' questions from live network data and documents with RAG; tools: LangChain, LangGraph, Azure AI Foundry, pgvector, n8n (self-hosted) and Langfuse (LLM-as-a-judge evals), with guardrails in Azure AI Foundry and in code; now in production with utilities.",
       "Built, deployed and run **self-hosted internal platforms on AKS** for development and ML research teams: ML experimentation and serving, BI and SSO.",
       "Run the **data platform**: batch and streaming pipelines with Airflow, Dagster, Airbyte and Debezium CDC into PostgreSQL HA and MongoDB, with Superset for BI.",
       "**Cut cloud spend by about 25–30%** with cluster autoscaling and cost alerts; set up observability with Grafana, Prometheus and Mimir.",
