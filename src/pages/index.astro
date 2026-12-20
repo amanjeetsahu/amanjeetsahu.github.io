@@ -256,7 +256,7 @@ const ICON = {
         <h2 id="contact-h" class="surface"><span>Let's talk</span></h2>
         <p class="contact-text">I'm open to engineering leadership or senior IC roles. The quickest way to reach me is email.</p>
         <div class="actions">
-          <a class="btn btn-primary btn-icon ripple" href={`mailto:${person.email}`}><Fragment set:html={ICON.mail} />Email me</a>
+          <span class="ink-ring"><a class="btn btn-primary btn-icon ripple" href={`mailto:${person.email}`}><Fragment set:html={ICON.mail} />Email me</a><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M108 4C60 1 10 9 5 30c-4 19 46 27 98 26 51-1 93-8 92-28C194 9 150 2 96 6 78 7 66 10 60 13" /></svg></span>
           <a class="btn btn-icon" href={asset(person.cv)} download><Fragment set:html={ICON.cv} />Download CV</a>
           <a class="btn btn-icon" href={person.linkedin} rel="me noopener" target="_blank"><Fragment set:html={ICON.linkedin} />LinkedIn</a>
         </div>
