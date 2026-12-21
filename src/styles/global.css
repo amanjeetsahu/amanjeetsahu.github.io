@@ -138,6 +138,14 @@ h1 .name .w > span { display: inline-block; animation: surface 0.9s var(--rise) 
 @keyframes settle { from { opacity: 0; translate: 0 0.5em; filter: blur(4px); } }
 @keyframes surface { from { translate: 0 110%; filter: blur(6px); opacity: 0.4; } }
 @keyframes underline { to { background-size: 100% 0.42em; } }
+/* pencil strike under the key phrases of each layer and role; drawn when it scrolls into view */
+.ink strong { background: var(--pen) 0 100% / 100% 0.42em no-repeat; padding-bottom: 0.16em; }
+.js .ink strong { background-size: 0% 0.42em; transition: background-size 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s; }
+.js .ink strong:nth-of-type(2) { transition-delay: 0.65s; }
+.js .ink strong:nth-of-type(3) { transition-delay: 0.95s; }
+.js .ink strong:nth-of-type(n+4) { transition-delay: 1.25s; }
+.js .ink.in strong { background-size: 100% 0.42em; }
+@media (prefers-reduced-motion: reduce) { .js .ink strong { transition: none; } }
 @keyframes wave { 0%, 60%, 100% { rotate: 0deg; } 10%, 30% { rotate: 14deg; } 20%, 40% { rotate: -8deg; } }
 
 /* Sections */
