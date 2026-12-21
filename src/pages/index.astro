@@ -204,6 +204,7 @@ const ICON = {
               <div class="job-body">
                 <h3>{e.title}</h3>
                 <p class="job-org">{e.org}</p>
+                {e.para && <p class="job-para" set:html={md(e.para)} />}
                 {e.points.length > 0 && <ul>{e.points.map((pt) => <li set:html={md(pt)} />)}</ul>}
               </div>
             </li>

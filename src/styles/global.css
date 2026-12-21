@@ -163,6 +163,7 @@ section:not(.hero) { padding-top: clamp(4rem, 9vw, 7rem); padding-bottom: clamp(
 .job-org { color: var(--muted); margin-top: 0.15rem; }
 .job ul { margin: 0.9rem 0 0; padding-left: 1.1rem; color: var(--text); max-width: 70ch; display: grid; gap: 0.45rem; }
 .job ul li::marker { color: #7fa6b3; }
+.job-para { margin: 0.9rem 0 0; color: var(--text); max-width: 70ch; }
 .job.origin h3 { font-size: 1.25rem; }
 
 /* Skills */
