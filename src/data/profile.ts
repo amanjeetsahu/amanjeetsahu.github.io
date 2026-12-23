@@ -96,7 +96,7 @@ export const experience = [
     para: "Built the product **from 0 to 1**, infrastructure included, and designed it **multi-tenant** so one codebase deploys on our cloud, client clouds or on-prem. Wrote the React and React Native apps and backend REST APIs, took ML models to production, and onboarded utilities across **5 Indian states** while managing and mentoring a small team.",
     points: [
       "The platform helped L&T deliver **10.8 million litres a day of verified savings** across 150 km of network in 9 months.",
-      "Pinpointed leaks with **up to 75% accuracy** and faulty meters with 80%.",
+      "The platform flagged leaks with **up to 75% accuracy** and faulty meters with 80% for operations teams to fix.",
       "Turned sensor data into **alerts and work orders** for field teams, with Mapbox dashboards.",
       "Built a **self-serve ML platform** on AKS: teams train (Kubeflow) and serve models (KServe) on their own.",
     ],
